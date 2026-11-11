@@ -1,0 +1,2181 @@
+<!doctype html>
+<html lang="ro">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<title>Grilă Administrarea Rețelelor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: o singură coloană de lectură; bară lipicioasă cu file și scor; întrebări ca fișe; culori de subiect inspirate din regulile de colorare Wireshark */
+:root {
+  --bg: #F1F4F6;
+  --surface: #FFFFFF;
+  --surface-2: #E8EDF1;
+  --fg: #14202B;
+  --muted: #566573;
+  --line: #D2DAE1;
+  --accent: #0A6688;
+  --accent-fg: #FFFFFF;
+  --ok: #16744A; --ok-bg: #E1F2E8;
+  --bad: #B0261E; --bad-bg: #FAE6E4;
+  --warn: #935700; --warn-bg: #FAEFD9;
+  --term-bg: #16202A; --term-fg: #D5E0E9; --term-dim: #8EA1B2;
+  --bit0: #0A6688; --bit1: #B3510A;
+  --t-mac: #E6E1FF; --t-ip: #D7EAFF; --t-mask: #DAF0E2; --t-arp: #F9EDCF;
+  --t-dhcp: #FFE0DB; --t-osi: #E3E9EE; --t-nat: #D5F0EF; --t-vlan: #F3E0EF; --t-proxy: #E4EFC5;
+  --f-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1318; --surface: #141C23; --surface-2: #1B252E; --fg: #E1E8EE; --muted: #91A1AF; --line: #27333E;
+    --accent: #4CB0D6; --accent-fg: #06131A;
+    --ok: #4CC48B; --ok-bg: #11301F; --bad: #F2766D; --bad-bg: #3A1917; --warn: #E6A84D; --warn-bg: #352710;
+    --term-bg: #080D12; --term-fg: #D5E0E9; --term-dim: #7D90A1;
+    --bit0: #5CC0E4; --bit1: #F0A061;
+    --t-mac: #2A2651; --t-ip: #163149; --t-mask: #173525; --t-arp: #392F19;
+    --t-dhcp: #42221E; --t-osi: #222B34; --t-nat: #143736; --t-vlan: #392135; --t-proxy: #2B3518;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1318; --surface: #141C23; --surface-2: #1B252E; --fg: #E1E8EE; --muted: #91A1AF; --line: #27333E;
+  --accent: #4CB0D6; --accent-fg: #06131A;
+  --ok: #4CC48B; --ok-bg: #11301F; --bad: #F2766D; --bad-bg: #3A1917; --warn: #E6A84D; --warn-bg: #352710;
+  --term-bg: #080D12; --term-fg: #D5E0E9; --term-dim: #7D90A1;
+  --bit0: #5CC0E4; --bit1: #F0A061;
+  --t-mac: #2A2651; --t-ip: #163149; --t-mask: #173525; --t-arp: #392F19;
+  --t-dhcp: #42221E; --t-osi: #222B34; --t-nat: #143736; --t-vlan: #392135; --t-proxy: #2B3518;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 400 15px/1.55 var(--f-body); -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 780px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 72px; }
+
+.intro { display: grid; gap: 10px; }
+.eyebrow { font: 600 .74rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.intro h1 { font: 700 clamp(2rem, 7vw, 2.75rem)/1 var(--f-display); letter-spacing: .005em; margin: 0; text-wrap: balance; }
+.intro p { margin: 0; color: var(--muted); max-width: 64ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 4px 0 0; padding: 0; list-style: none; font-size: .84rem; color: var(--muted); }
+.legend li { display: flex; align-items: center; gap: 7px; }
+.sw { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid; flex: none; }
+.sw.ok { background: var(--ok-bg); border-color: var(--ok); }
+.sw.bad { background: var(--bad-bg); border-color: var(--bad); }
+.sw.miss { background: var(--warn-bg); border-color: var(--warn); border-style: dashed; }
+
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); margin-top: 22px; padding-block: 10px 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.tabs, .seg { display: flex; gap: 3px; background: var(--surface-2); padding: 3px; border-radius: 8px; }
+.tab, .seg button { font: 600 1.02rem/1 var(--f-display); letter-spacing: .03em; border: 0; background: transparent; color: var(--muted); padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+.seg button { font-size: .95rem; padding: 7px 12px; }
+.tab[aria-selected="true"], .seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.score { font: 500 .82rem/1.3 var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.score b { color: var(--fg); font-weight: 600; }
+.progress { flex-basis: 100%; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
+
+.toolbar { display: grid; gap: 12px; margin-top: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 500 .82rem/1 var(--f-body); border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 7px 11px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.chip .n { font: 500 .74rem/1 var(--f-mono); color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chip[aria-pressed="true"] .n { color: var(--bg); opacity: .75; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.btn { font: 600 .86rem/1 var(--f-body); border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 6px; padding: 9px 13px; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn.warn { border-color: var(--bad); color: var(--bad); }
+.tab:focus-visible, .seg button:focus-visible, .chip:focus-visible, .rec-toc a:focus-visible, .btn:focus-visible, .opt:focus-within, .field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.qlist { display: grid; gap: 14px; margin-top: 16px; }
+.empty { margin-top: 16px; padding: 18px; border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); }
+.q, .gen { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 12px; min-width: 0; }
+.q-head, .gen-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.q-num { font: 700 1.3rem/1 var(--f-display); color: var(--muted); font-variant-numeric: tabular-nums; min-width: 2ch; }
+.tag { font: 600 .7rem/1 var(--f-mono); letter-spacing: .07em; text-transform: uppercase; background: var(--tag); color: var(--fg); padding: 5px 8px; border-radius: 4px; }
+.q-text { font-size: 1.02rem; font-weight: 500; min-width: 0; }
+.q-text p { margin: 0; }
+code { font: 500 .9em var(--f-mono); background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+pre.term { background: var(--term-bg); color: var(--term-fg); font: 400 .8rem/1.55 var(--f-mono); padding: 12px 14px; border-radius: 6px; overflow-x: auto; margin: 10px 0 0; white-space: pre; }
+pre.term .d { color: var(--term-dim); }
+
+.opts { display: grid; gap: 6px; }
+.opt { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); cursor: pointer; }
+.opt:hover { border-color: var(--accent); }
+.opt input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); cursor: inherit; }
+.opt-t { min-width: 0; overflow-wrap: anywhere; }
+.mark { font: 600 .7rem/1.2 var(--f-mono); letter-spacing: .05em; text-transform: uppercase; text-align: right; }
+.done .opt, .locked .opt { cursor: default; }
+.opt.is-ok { background: var(--ok-bg); border-color: var(--ok); }
+.opt.is-ok .mark { color: var(--ok); }
+.opt.is-bad { background: var(--bad-bg); border-color: var(--bad); }
+.opt.is-bad .mark { color: var(--bad); }
+.opt.is-missed { background: var(--warn-bg); border-color: var(--warn); border-style: dashed; }
+.opt.is-missed .mark { color: var(--warn); }
+.opt.is-dim { opacity: .55; border-color: var(--line); }
+
+.q-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.verdict { font: 600 .84rem/1.2 var(--f-mono); }
+.verdict.ok { color: var(--ok); } .verdict.part { color: var(--warn); } .verdict.bad { color: var(--bad); }
+
+.expl { border-top: 1px dashed var(--line); padding-top: 12px; font-size: .95rem; display: grid; gap: 8px; min-width: 0; }
+.expl-h { font: 700 .95rem/1 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.expl ol, .expl ul { margin: 0; padding-left: 1.35em; display: grid; gap: 7px; }
+.expl p { margin: 0; }
+.expl li { min-width: 0; }
+.tip { background: var(--surface-2); padding: 9px 11px; border-radius: 6px; font-size: .9rem; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 .7rem/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.bits { font: 500 .95em var(--f-mono); letter-spacing: .03em; white-space: nowrap; }
+.bits i { font-style: normal; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.bits i.b0 { color: var(--bit0); }
+.bits i.b1 { color: var(--bit1); }
+pre.calc { font: 500 .84rem/1.45 var(--f-mono); background: var(--surface-2); color: var(--fg); padding: 10px 12px; border-radius: 6px; overflow-x: auto; margin: 6px 0 0; white-space: pre; }
+
+.gen-wrap { display: grid; gap: 14px; margin-top: 16px; }
+.gen-intro { margin: 0; color: var(--muted); max-width: 64ch; }
+.gen-tally { margin-left: auto; font: 500 .82rem/1 var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.gen-addr { font: 600 clamp(1.35rem, 6.2vw, 2.1rem)/1.15 var(--f-mono); letter-spacing: .02em; overflow-wrap: anywhere; }
+.gen-ask { margin: 0; color: var(--muted); }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.field { display: grid; gap: 5px; min-width: 0; }
+.field label { font: 600 .72rem/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.field input { width: 100%; font: 500 1rem/1.2 var(--f-mono); padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+.field.ok input { border-color: var(--ok); background: var(--ok-bg); }
+.field.bad input { border-color: var(--bad); background: var(--bad-bg); }
+.fb { font: 500 .78rem/1.3 var(--f-mono); min-height: 1.3em; }
+.field.ok .fb { color: var(--ok); } .field.bad .fb { color: var(--bad); }
+
+/* întrebări cu schemă de rețea, tabele de adrese, liste generate */
+.q-text > :not(:first-child) { margin-top: 10px; }
+.seg { flex-wrap: wrap; }
+.gen-q { font: 600 clamp(1.3rem, 5vw, 1.7rem)/1.15 var(--f-display); letter-spacing: .01em; text-wrap: balance; }
+.gen-q b { color: var(--accent); font-weight: 700; }
+td.yn { font: 600 .8rem/1.2 var(--f-mono); white-space: nowrap; }
+td.yn.y { color: var(--ok); }
+td.yn.n { color: var(--muted); }
+
+/* recapitulare */
+.rec { display: grid; gap: 14px; margin-top: 16px; }
+.rec-toc { display: flex; flex-wrap: wrap; gap: 6px; }
+.rec-toc a { font: 500 .82rem/1 var(--f-body); color: var(--fg); text-decoration: none; border: 1px solid var(--line); background: var(--surface); padding: 7px 11px; border-radius: 999px; }
+.rec-toc a:hover { border-color: var(--accent); }
+.rec-sec { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 10px; min-width: 0; scroll-margin-top: 120px; }
+.rec-sec h2 { font: 700 1.5rem/1.05 var(--f-display); letter-spacing: .01em; margin: 0; text-wrap: balance; }
+.rec-sec h3 { font: 700 .95rem/1.1 var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 6px 0 0; }
+.rec-sec p { margin: 0; }
+.rec-sec ul { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.rec-sec li { min-width: 0; }
+.rec-sec pre.term, .rec-sec pre.calc { margin: 0; }
+
+@media (max-width: 520px) {
+  .q, .gen, .rec-sec { padding: 14px; }
+  .opt { padding: 9px 10px; }
+  .mark { font-size: .64rem; }
+}
+@media (prefers-reduced-motion: reduce) { .progress span { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <span class="eyebrow">Administrarea Rețelelor · curs pag. 1–71</span>
+    <h1>Grilă de exersare</h1>
+    <p>Întrebări din cursul de la UPT, de la stiva OSI până la VLAN. Ca la examen, pot fi mai multe variante corecte, iar o variantă greșită bifată îți scade punctajul la acea întrebare. După „Verifică” primești explicația, cu calculele pas cu pas. În „Exerciții” primești adrese generate la nesfârșit, iar în „Recapitulare” ai tot cursul pe scurt.</p>
+    <ul class="legend" aria-label="Legenda culorilor">
+      <li><span class="sw ok"></span>bifat corect</li>
+      <li><span class="sw bad"></span>bifat greșit</li>
+      <li><span class="sw miss"></span>trebuia bifat</li>
+    </ul>
+  </header>
+
+  <nav class="bar" aria-label="Secțiuni">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab" role="tab" id="tab-test" aria-selected="true" aria-controls="panel-test">Test <span id="qcount"></span></button>
+      <button type="button" class="tab" role="tab" id="tab-gen" aria-selected="false" aria-controls="panel-gen">Exerciții</button>
+      <button type="button" class="tab" role="tab" id="tab-rec" aria-selected="false" aria-controls="panel-rec">Recapitulare</button>
+    </div>
+    <div class="score" id="score" aria-live="polite"></div>
+    <div class="progress" aria-hidden="true"><span id="prog"></span></div>
+  </nav>
+
+  <section id="panel-test" role="tabpanel" aria-labelledby="tab-test">
+    <div class="toolbar">
+      <div class="chips" id="chips" aria-label="Filtrează după subiect"></div>
+      <div class="actions">
+        <button type="button" class="btn" id="btn-all">Verifică tot ce e afișat</button>
+        <button type="button" class="btn" id="btn-shuffle">Amestecă ordinea</button>
+        <button type="button" class="btn" id="btn-reset">Ia-o de la capăt</button>
+      </div>
+    </div>
+    <div class="qlist" id="qlist"></div>
+    <p class="empty" id="empty" hidden>Nu ai întrebări greșite sau parțiale de revăzut. Verifică întrebări din celelalte categorii și revino aici.</p>
+  </section>
+
+  <section id="panel-gen" role="tabpanel" aria-labelledby="tab-gen" hidden>
+    <div class="gen-wrap">
+      <p class="gen-intro">Exerciții generate la întâmplare, pentru tipurile de întrebări care au picat cel mai des. „O adresă” îți dă o singură adresă și bifezi ce tip e. „Listă” îți dă șase adrese și bifezi doar pe cele cerute, de exemplu toate cele unicast globale sau toate cele private din clasa B. Fiecare vine cu rezolvarea pas cu pas.</p>
+      <div class="seg" id="seg" aria-label="Tip de exercițiu">
+        <button type="button" data-m="mac" aria-pressed="true">O adresă MAC</button>
+        <button type="button" data-m="macset" aria-pressed="false">Listă MAC</button>
+        <button type="button" data-m="ip" aria-pressed="false">O adresă IP</button>
+        <button type="button" data-m="ipset" aria-pressed="false">Listă IP</button>
+        <button type="button" data-m="sub" aria-pressed="false">Subrețea</button>
+      </div>
+      <div class="gen" id="gen"></div>
+    </div>
+  </section>
+
+  <section id="panel-rec" role="tabpanel" aria-labelledby="tab-rec" hidden>
+    <div class="rec">
+      <p class="gen-intro">Tot ce trebuie ținut minte din curs, pag. 1–71, pe scurt. Paginile din paranteze sunt din PDF-ul cursului.</p>
+      <nav class="rec-toc" id="rec-toc" aria-label="Cuprins">
+        <a href="#r-osi">OSI</a><a href="#r-tcpip">TCP/IP</a><a href="#r-mac">MAC</a><a href="#r-ip">IP</a><a href="#r-mask">Măști</a><a href="#r-sw">Hub și switch</a><a href="#r-arp">ARP</a><a href="#r-dhcp">DHCP</a><a href="#r-nat">NAT și rutare</a><a href="#r-vlan">VLAN</a><a href="#r-mgmt">Management</a><a href="#r-trap">Capcane</a>
+      </nav>
+
+      <section class="rec-sec" id="r-osi">
+        <div><span class="tag" style="--tag:var(--t-osi)">Nivele OSI</span></div>
+        <h2>Stiva OSI, 7 nivele</h2>
+        <div class="tbl"><table>
+          <thead><tr><th>Nivel</th><th>PDU</th><th>Rol</th><th>Exemple</th></tr></thead>
+          <tbody>
+            <tr><td>7 Aplicație</td><td>date</td><td>aplicația propriu-zisă</td><td>HTTP, SMTP, NTP, MQTT, DHCP</td></tr>
+            <tr><td>6 Prezentare</td><td>date</td><td>encodare, serializare, criptare</td><td>BER</td></tr>
+            <tr><td>5 Sesiune</td><td>date structurate</td><td>sesiuni, autentificare</td><td>RPC, PAP</td></tr>
+            <tr><td>4 Transport</td><td>segment / datagramă</td><td>segmentare, retransmisii, ACK, multiplexare</td><td>TCP, UDP</td></tr>
+            <tr><td>3 Rețea</td><td>pachet</td><td>rutare, noduri din rețele diferite</td><td>IP, ICMP, IPX, ARP · router</td></tr>
+            <tr><td>2 Legătură de date</td><td>frame</td><td>noduri conectate direct; subnivele MAC și LLC</td><td>HDLC · switch, VLAN</td></tr>
+            <tr><td>1 Fizic</td><td>bit / simbol</td><td>tensiuni, cabluri, conectori, modulație</td><td>SPI, I2C, partea fizică 802.3 / 802.11 · hub</td></tr>
+          </tbody>
+        </table></div>
+        <ul>
+          <li>De jos în sus: <i>Please Do Not Throw Sausage Pizza Away</i> (Physical, Data link, Network, Transport, Session, Presentation, Application).</li>
+          <li><b>SDU</b> = ce primește nivelul j de la nivelul de deasupra (j+1). <b>PDU</b> = ce trimite nivelul j, încapsulat, nivelului de dedesubt (j−1).</li>
+          <li>Subnivelele L2: <b>MAC</b> = acces la mediu (CSMA, TDMA); <b>LLC</b> = încapsulare, detecție și corecție de erori.</li>
+          <li>Transport: 5 clase, TP0–TP4. CONS = cu conexiune, CLNS = fără conexiune.</li>
+          <li>Istoric: studiu ISO + CCITT (azi ITU-T) în 1977, definit de Hubert Zimmermann în 1978, cele 7 nivele de Charles Bachman (Honeywell), standard în 1984: ISO 7498 / ITU-T X.200.</li>
+        </ul>
+      </section>
+
+      <section class="rec-sec" id="r-tcpip">
+        <div><span class="tag" style="--tag:var(--t-osi)">TCP/IP</span></div>
+        <h2>Stiva TCP/IP</h2>
+        <ul>
+          <li><b>Network Access</b> = L1 + L2: Ethernet 802.3, WiFi 802.11, adresă MAC pe 6 bytes.</li>
+          <li><b>Internet</b> = L3: IP + mască, rutare, ICMP, IGMP. Nesigur: fără retransmisii, fără ordine garantată.</li>
+          <li><b>Transport</b> = TCP și UDP, adresare prin port. <b>IP + PORT = SOCKET</b>.</li>
+          <li><b>Aplicație</b> = L5 + L6 + L7 din OSI.</li>
+          <li><b>TCP</b> (TP4 CONS): cu conexiune, confirmă fiecare pachet, retransmite, reasamblează în ordine, aruncă duplicatele.</li>
+          <li><b>UDP</b> (TP4 CLNS): fără conexiune, fără confirmare, fără retransmisii, fără ordine.</li>
+        </ul>
+      </section>
+
+      <section class="rec-sec" id="r-mac">
+        <div><span class="tag" style="--tag:var(--t-mac)">Adrese MAC</span></div>
+        <h2>Adresa MAC</h2>
+        <ul>
+          <li>EUI-48 = 48 biți = 6 bytes, gestionat de IEEE, scris în hex: <code>45:A0:23:98:17:02</code> sau cu <code>-</code>. Nivelul 2, vizibil doar în rețeaua locală.</li>
+          <li>Primii 3 bytes = <b>OUI</b> (producătorul, ID pe 22 biți), ultimii 3 = <b>NIC</b> (dispozitivul, gestionat de producător).</li>
+          <li>Unic până în ~2080. Următorul format: EUI-64 (+2 bytes).</li>
+          <li><b>b0</b> = ultimul bit al <b>primului</b> octet: 0 unicast, 1 multicast.</li>
+          <li><b>b1</b> = penultimul bit: 0 global (UAA, dat de IEEE, dispozitiv real), 1 local (LAA, setat din software, mașini virtuale).</li>
+          <li>Broadcast: <code>FF:FF:FF:FF:FF:FF</code>, folosit mai ales de ARP. Multicast din curs: <code>01:00:5E:00:00:00 – 01:00:5E:7F:FF:FF</code>.</li>
+        </ul>
+        <h3>Tabel rapid: a doua cifră hex a primului octet</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>Cifra</th><th>b1 b0</th><th>Tip</th></tr></thead>
+          <tbody>
+            <tr><td><code>0 4 8 C</code></td><td><span class="bits"><i class="b1">0</i><i class="b0">0</i></span></td><td>unicast global</td></tr>
+            <tr><td><code>2 6 A E</code></td><td><span class="bits"><i class="b1">1</i><i class="b0">0</i></span></td><td>unicast local</td></tr>
+            <tr><td><code>1 5 9 D</code></td><td><span class="bits"><i class="b1">0</i><i class="b0">1</i></span></td><td>multicast global</td></tr>
+            <tr><td><code>3 7 B F</code></td><td><span class="bits"><i class="b1">1</i><i class="b0">1</i></span></td><td>multicast local</td></tr>
+          </tbody>
+        </table></div>
+        <h3>Exemplu pas cu pas</h3>
+        <p><code>3c:7c:3f:4e:df:89</code> → primul octet <code>3c</code> → <code>c</code> = <span class="bits">11<i class="b1">0</i><i class="b0">0</i></span> → b0 = 0 unicast, b1 = 0 global.</p>
+        <h3>Hex în binar</h3>
+        <pre class="calc">0 0000   4 0100   8 1000   C 1100
+1 0001   5 0101   9 1001   D 1101
+2 0010   6 0110   A 1010   E 1110
+3 0011   7 0111   B 1011   F 1111</pre>
+      </section>
+
+      <section class="rec-sec" id="r-ip">
+        <div><span class="tag" style="--tag:var(--t-ip)">Clase IP</span></div>
+        <h2>Adresa IPv4</h2>
+        <ul>
+          <li>32 biți = 4 bytes, zecimal cu puncte. IPv6 = 128 biți. Dată logic (software), la nivelul 3.</li>
+          <li>Biții de rețea sunt în stânga, cei de host în dreapta. Granița o face masca.</li>
+          <li>IANA (SUA) deleagă către 5 RIR: AFRINIC (Mauritius), ARIN (Virginia), APNIC (Brisbane), LACNIC (Montevideo), RIPE NCC (Amsterdam, Europa).</li>
+        </ul>
+        <h3>Clase, după primul octet</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>Clasa</th><th>Primul octet</th><th>Începe cu</th><th>Mască implicită</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>0–127</td><td><code>0</code></td><td>255.0.0.0 (/8)</td></tr>
+            <tr><td>B</td><td>128–191</td><td><code>10</code></td><td>255.255.0.0 (/16)</td></tr>
+            <tr><td>C</td><td>192–223</td><td><code>110</code></td><td>255.255.255.0 (/24)</td></tr>
+            <tr><td>D</td><td>224–239</td><td><code>1110</code></td><td>nedefinită, multicast</td></tr>
+            <tr><td>E</td><td>240–255</td><td><code>1111</code></td><td>nedefinită, experimental</td></tr>
+          </tbody>
+        </table></div>
+        <h3>Private (nu se rutează în Internet)</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>Interval</th><th>De la – până la</th><th>Clasa</th></tr></thead>
+          <tbody>
+            <tr><td>10.0.0.0/8</td><td>10.0.0.0 – 10.255.255.255</td><td>A</td></tr>
+            <tr><td>172.16.0.0/12</td><td>172.16.0.0 – 172.31.255.255</td><td>B</td></tr>
+            <tr><td>192.168.0.0/16</td><td>192.168.0.0 – 192.168.255.255</td><td>C</td></tr>
+          </tbody>
+        </table></div>
+        <p class="tip">Capcane: 172.15.x.x și 172.32.x.x sunt publice, la fel 192.167.x.x și 192.169.x.x. Clasa o decide doar primul octet: 10.172.16.5 e clasa A.</p>
+        <h3>Alte intervale speciale</h3>
+        <ul>
+          <li><code>0.0.0.0/8</code> în aceeași mașină, nerutabil · <code>127.0.0.0/8</code> loopback</li>
+          <li><code>100.64.0.0/10</code> rețele private ale ISP-ului · <code>169.254.0.0/16</code> auto-asignat când host-ul nu primește IP</li>
+          <li><code>192.0.2.0/24</code>, <code>198.51.100.0/24</code>, <code>203.0.113.0/24</code> exemple în documentații · <code>198.18.0.0/15</code> benchmarking</li>
+          <li><code>255.255.255.255</code> broadcast local, către toate host-urile din rețeaua locală</li>
+        </ul>
+      </section>
+
+      <section class="rec-sec" id="r-mask">
+        <div><span class="tag" style="--tag:var(--t-mask)">Măști și subnetting</span></div>
+        <h2>Masca și subrețelele</h2>
+        <ul>
+          <li>Masca are întâi doar 1, apoi doar 0. Octeți valizi: 0, 128, 192, 224, 240, 248, 252, 254, 255. După primul octet diferit de 255 urmează numai 0.</li>
+          <li>CIDR = numărul de biți de 1: 255.255.255.224 = /27.</li>
+          <li>Rețea = IP AND mască · host = IP AND (NOT mască) · broadcast = rețeaua cu biții de host pe 1.</li>
+          <li>Host-uri = 2<sup>32 − n</sup> − 2 · subrețele = 2<sup>nou − bază</sup> · bloc = 256 − octetul măștii.</li>
+          <li>/31 = 2 host-uri, fără rețea și broadcast · /32 = o singură adresă.</li>
+          <li>Comunică direct doar host-urile cu același prefix de rețea. Altfel e nevoie de router.</li>
+        </ul>
+        <div class="tbl"><table>
+          <thead><tr><th>Prefix</th><th>Mască</th><th>Host-uri</th></tr></thead>
+          <tbody>
+            <tr><td>/8</td><td>255.0.0.0</td><td>16 777 214</td></tr>
+            <tr><td>/16</td><td>255.255.0.0</td><td>65 534</td></tr>
+            <tr><td>/19</td><td>255.255.224.0</td><td>8 190</td></tr>
+            <tr><td>/20</td><td>255.255.240.0</td><td>4 094</td></tr>
+            <tr><td>/22</td><td>255.255.252.0</td><td>1 022</td></tr>
+            <tr><td>/23</td><td>255.255.254.0</td><td>510</td></tr>
+            <tr><td>/24</td><td>255.255.255.0</td><td>254</td></tr>
+            <tr><td>/25</td><td>255.255.255.128</td><td>126</td></tr>
+            <tr><td>/26</td><td>255.255.255.192</td><td>62</td></tr>
+            <tr><td>/27</td><td>255.255.255.224</td><td>30</td></tr>
+            <tr><td>/28</td><td>255.255.255.240</td><td>14</td></tr>
+            <tr><td>/29</td><td>255.255.255.248</td><td>6</td></tr>
+            <tr><td>/30</td><td>255.255.255.252</td><td>2</td></tr>
+            <tr><td>/31</td><td>255.255.255.254</td><td>2 (caz special)</td></tr>
+            <tr><td>/32</td><td>255.255.255.255</td><td>1 (caz special)</td></tr>
+          </tbody>
+        </table></div>
+        <h3>Exemplu: 172.45.30.177/27 (pag. 32)</h3>
+        <pre class="calc">/27 → 255.255.255.224
+  177 = 1011 0001
+& 224 = 1110 0000
+─────────────────
+        1010 0000 = 160
+rețea      172.45.30.160
+bloc       256 − 224 = 32 → 160 … 191
+broadcast  172.45.30.191
+host-uri   .161 – .190 (2⁵ − 2 = 30)</pre>
+        <h3>Exemplu: 172.25.167.98/19 (pag. 39)</h3>
+        <pre class="calc">bază /16, biți împrumutați 19 − 16 = 3 → 2³ = 8 subrețele
+host-uri 2¹³ − 2 = 8190 pe subrețea
+/19 → 255.255.224.0, bloc pe octetul 3 = 32
+subrețele: 0, 32, 64, 96, 128, 160, 192, 224
+167 e în 160 … 191
+rețea 172.25.160.0   broadcast 172.25.191.255</pre>
+      </section>
+
+      <section class="rec-sec" id="r-sw">
+        <div><span class="tag" style="--tag:var(--t-osi)">Echipamente</span></div>
+        <h2>Hub, switch, router</h2>
+        <ul>
+          <li><b>Coaxial în serie</b> (vechi): single point of failure, tot traficul e broadcast, spionaj și spoofing ușor, sensibil la perturbații.</li>
+          <li><b>Hub, nivelul 1</b>: doar electric, topologie stea, cablu torsadat cu 4 perechi, RJ-45. Scapă de single point of failure, dar trimite tot la toți.</li>
+          <li><b>Switch, nivelul 2</b>: citește MAC-urile, ține o tabelă MAC, trimite doar pe portul destinației. Mai puțin broadcast, rezolvă spionajul unicast și parțial spoofing-ul. Performanța = pachete procesate pe secundă.</li>
+          <li><b>Unmanaged</b>: doar funcția de bază, ieftin. <b>Managed</b>: configurabil prin UART, web, telnet, ssh; mai scump.</li>
+          <li><b>Router, nivelul 3</b>: lucrează pe pachete IP (rutare, NAT).</li>
+        </ul>
+      </section>
+
+      <section class="rec-sec" id="r-arp">
+        <div><span class="tag" style="--tag:var(--t-arp)">ARP</span></div>
+        <h2>ARP</h2>
+        <p>Află MAC-ul când știi IP-ul. Request–response, nivelul 3 după curs, structură fixă.</p>
+        <div class="tbl"><table>
+          <thead><tr><th>Câmp</th><th>Request</th><th>Reply</th></tr></thead>
+          <tbody>
+            <tr><td>OpCode</td><td>1</td><td>2</td></tr>
+            <tr><td>Destinație Ethernet</td><td>FF:FF:FF:FF:FF:FF (broadcast)</td><td>MAC-ul celui care a întrebat (unicast)</td></tr>
+            <tr><td>Sender MAC</td><td>MAC-ul meu</td><td>MAC-ul căutat (răspunsul)</td></tr>
+            <tr><td>Sender IP</td><td>IP-ul meu</td><td>IP-ul care fusese căutat</td></tr>
+            <tr><td>Target MAC</td><td>00:00:00:00:00:00</td><td>MAC-ul celui care a întrebat</td></tr>
+            <tr><td>Target IP</td><td>IP-ul căutat</td><td>IP-ul celui care a întrebat</td></tr>
+          </tbody>
+        </table></div>
+        <h3>Cum citești în terminal</h3>
+        <pre class="term"><span class="d">$</span> sudo tcpdump -n -e -t -i eth0 arp
+08:00:27:aa:bb:cc &gt; ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 42: Request who-has 10.0.1.1 tell 10.0.1.10, length 28
+00:1a:2b:3c:4d:01 &gt; 08:00:27:aa:bb:cc, ethertype ARP (0x0806), length 42: Reply 10.0.1.1 is-at 00:1a:2b:3c:4d:01, length 28</pre>
+        <ul>
+          <li>Cu <code>-e</code>, linia începe cu <code>MAC sursă &gt; MAC destinație</code>.</li>
+          <li><code>who-has X tell Y</code> (în Wireshark „Who has X? Tell Y”) = request: Y îl caută pe X.</li>
+          <li><code>X is-at M</code> (în Wireshark „X is at M”) = reply: IP-ul X are MAC-ul M.</li>
+          <li>Pachet greșit, după curs: MAC sursă multicast sau broadcast, reply cu MAC-ul FF:FF…, request cu Target MAC diferit de 00:00….</li>
+        </ul>
+        <h3>Tipuri speciale</h3>
+        <ul>
+          <li><b>ARP Probe</b>: request trimis înainte să-și pună IP-ul. Dacă vine răspuns, IP-ul e ocupat.</li>
+          <li><b>GARP</b>: își anunță MAC-ul neîntrebat; Sender IP = Target IP. Actualizează tabelele ARP.</li>
+          <li><b>ARP Proxy</b>: routerul răspunde cu MAC-ul lui pentru IP-uri din altă rețea și ține o tabelă cu ele. În terminal: IP-ul din răspuns e al altcuiva, MAC-ul e al routerului; în <code>arp -an</code>, mai multe IP-uri din alte rețele au același MAC.</li>
+          <li><b>ARP Spoofing</b>: alt dispozitiv răspunde mai repede decât cel real, ca să-l înlocuiască. În terminal: două reply-uri pentru același IP, cu MAC-uri diferite.</li>
+          <li><b>Cache</b>: intrările expiră la timeout sau când conexiunea nu mai merge.</li>
+        </ul>
+        <h3>Comenzi</h3>
+        <ul>
+          <li><code>arp -an</code> afișează tabela · <code>&lt;incomplete&gt;</code> = s-a cerut MAC-ul, dar nu a răspuns nimeni</li>
+          <li><code>arp -i eno1 -s IP MAC</code> adaugă manual · <code>arp -d IP</code> șterge</li>
+          <li><code>arping</code> trimite ARP request și măsoară timpul; ca ping, dar fără ICMP</li>
+        </ul>
+      </section>
+
+      <section class="rec-sec" id="r-dhcp">
+        <div><span class="tag" style="--tag:var(--t-dhcp)">DHCP</span></div>
+        <h2>DHCP</h2>
+        <ul>
+          <li>Nivelul 7, peste UDP. Serverul ascultă pe portul <b>67</b>, clientul pe <b>68</b>.</li>
+          <li>Serverul are IP fix, pus manual. Clienții pornesc fără IP. Comunicarea o începe clientul.</li>
+          <li>IP-ul e închiriat (LEASE TIME), iar evidența se ține după MAC. Rezervarea după MAC dă mereu același IP, de preferat în afara intervalului dinamic.</li>
+          <li>Trimite: IP, mască (obligatorie), gateway, DNS, NTP, BOOTP, fișiere de boot.</li>
+        </ul>
+        <h3>Ordinea D-O-R-A și restul mesajelor</h3>
+        <div class="tbl"><table>
+          <thead><tr><th>Mesaj</th><th>Cine</th><th>Ce face</th></tr></thead>
+          <tbody>
+            <tr><td>DISCOVER</td><td>client</td><td>caută serverul; broadcast IP 255.255.255.255 și MAC FF:FF…, spre portul 67</td></tr>
+            <tr><td>OFFER</td><td>server</td><td>oferă un IP; spre portul 68, IP broadcast, la L2 broadcast sau unicast</td></tr>
+            <tr><td>REQUEST</td><td>client</td><td>acceptă oferta, de obicei pe broadcast</td></tr>
+            <tr><td>ACK</td><td>server</td><td>confirmă; broadcast sau unicast</td></tr>
+            <tr><td>NACK</td><td>server</td><td>refuză cererea (IP invalid sau indisponibil)</td></tr>
+            <tr><td>RELEASE</td><td>client</td><td>eliberează IP-ul; unicast spre server</td></tr>
+            <tr><td>INFORM</td><td>client</td><td>are deja IP și cere setări în plus; serverul răspunde cu ACK</td></tr>
+            <tr><td>DECLINE</td><td>client</td><td>refuză oferta, pentru că IP-ul e deja folosit</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="rec-sec" id="r-nat">
+        <div><span class="tag" style="--tag:var(--t-nat)">NAT și rutare</span></div>
+        <h2>NAT, gateway, rutare</h2>
+        <ul>
+          <li><b>NAT</b>: routerul înlocuiește IP-ul privat al clientului cu IP-ul lui public și ține o tabelă de conexiuni. Din Internet se vede doar IP-ul routerului.</li>
+          <li><b>SNAT = IP masquerading</b>, one-to-many: LAN-ul iese în Internet, dar nu poate fi accesat din afară.</li>
+          <li><b>DNAT = port forwarding</b>: IP public + Remote Port → IP local + Local Port (pot fi diferite). O singură regulă pe un Remote Port; oricâte spre același Local Address/Port. Transparent pentru cel din afară.</li>
+          <li><b>DMZ</b> = DNAT generalizat: orice port merge la DMZ host.</li>
+          <li><b>Gateway</b> = routerul văzut din LAN, cu IP din aceeași rețea. LAN = privat, WAN = public.</li>
+          <li>Rutarea e necesară când destinația e în alt subnet. Ruta <b>default</b> preia tot ce nu se potrivește cu altă rută.</li>
+          <li><b>Metric</b> mai mic = prioritate mai mare. Ruta cu metric mai mare se folosește doar dacă cea mică nu e disponibilă.</li>
+        </ul>
+        <pre class="term"><span class="d">$</span> ip route show
+default via 192.168.0.1 dev eno1 proto dhcp src 192.168.0.20 metric 100
+192.168.0.0/16 dev eno1 proto kernel scope link src 192.168.0.20 metric 100
+<span class="d">$</span> route -n
+Destination   Gateway       Genmask        Flags Metric Iface
+0.0.0.0       192.168.0.1   0.0.0.0        UG    100    eno1
+192.168.0.0   0.0.0.0       255.255.0.0    U     100    eno1</pre>
+        <ul>
+          <li><code>default via …</code> = gateway-ul implicit · <code>scope link</code> = rețea conectată direct, fără gateway.</li>
+          <li>Destinația 0.0.0.0 = „toate adresele”. Flags (standard Linux): U activă, G prin gateway, H un singur host.</li>
+        </ul>
+      </section>
+
+      <section class="rec-sec" id="r-vlan">
+        <div><span class="tag" style="--tag:var(--t-vlan)">VLAN</span></div>
+        <h2>VLAN, IEEE 802.1Q</h2>
+        <ul>
+          <li><b>Segregare</b> = izolare logică completă, chiar pe același switch. <b>Segmentare</b> = împărțire prin subnetting.</li>
+          <li>802.1Q (dot1q), nivelul 2, adaugă <b>4 bytes</b> în cadrul Ethernet. Switch-ul trebuie să suporte standardul.</li>
+        </ul>
+        <div class="tbl"><table>
+          <thead><tr><th>Câmp</th><th>Biți</th><th>Rol</th></tr></thead>
+          <tbody>
+            <tr><td>TPID</td><td>16</td><td>valoare fixă 0x8100</td></tr>
+            <tr><td>PCP</td><td>3</td><td>prioritate (802.1p)</td></tr>
+            <tr><td>DEI</td><td>1</td><td>cadrul poate fi aruncat la congestie</td></tr>
+            <tr><td>VID</td><td>12</td><td>ID-ul VLAN-ului (2¹² = 4096 valori)</td></tr>
+          </tbody>
+        </table></div>
+        <ul>
+          <li>TCI = PCP + DEI + VID (16 biți).</li>
+          <li><b>Tagged</b> = cu tag, <b>untagged</b> = fără. Clienții înțeleg implicit doar untagged; segregarea o face switch-ul.</li>
+          <li><b>Access</b>: un singur VLAN. Cadrul intră untagged și primește tag-ul portului, iar la ieșire tag-ul e scos.</li>
+          <li><b>Trunk</b>: mai multe VLAN-uri pe aceeași legătură, între switch-uri. Cadrele sunt obligatoriu tagged, cu excepția unui eventual PVID.</li>
+        </ul>
+      </section>
+
+      <section class="rec-sec" id="r-mgmt">
+        <div><span class="tag" style="--tag:var(--t-vlan)">Management</span></div>
+        <h2>Rețele de management</h2>
+        <ul>
+          <li>Switch și router: interfață <b>serială</b> pentru configurarea inițială, interfață logică IP (CLI sau web), <b>OOB</b> = port dedicat doar configurării.</li>
+          <li>Switch L2: o interfață logică de management; switch L3: mai multe.</li>
+          <li>Servere: <b>iDRAC</b> la Dell, <b>iLO</b> la HP. Sunt izolate de restul serverului, nu lucrează direct cu sistemul de operare și pornesc la punerea sub tensiune, chiar cu serverul oprit. Cu licență: ecran la distanță, USB virtual, unitate optică virtuală.</li>
+          <li>Au securitate slabă și pot reseta tot sau șterge date, de aceea rețeaua de management e separată, cel puțin prin VLAN, cu acces doar pentru administratori.</li>
+        </ul>
+      </section>
+
+      <section class="rec-sec" id="r-trap">
+        <div><span class="tag" style="--tag:var(--t-arp)">Înainte de examen</span></div>
+        <h2>Capcane frecvente</h2>
+        <ul>
+          <li>b0 și b1 sunt biții din <b>dreapta</b> primului octet MAC. Decide a doua cifră hex, nu prima.</li>
+          <li>127.x e clasa A, după curs. 169.254 și 100.64 nu sunt printre cele 3 intervale private.</li>
+          <li>La host-uri nu uita −2 (în afară de /31 și /32).</li>
+          <li>Nivele: hub L1, switch L2, VLAN L2, ARP L3, router și NAT L3, DHCP L7.</li>
+          <li>ARP Request: Ethernet FF:FF…, dar Target MAC 00:00…. Reply-ul e unicast.</li>
+          <li>ARP Proxy = routerul legitim, cu MAC-ul lui, pentru IP-uri din altă rețea. ARP Spoofing = un intrus care răspunde primul.</li>
+          <li>Metric mai mic câștigă. DHCP: D-O-R-A; DECLINE = clientul refuză, NACK = serverul refuză.</li>
+          <li>Network Access (TCP/IP) = L1 + L2. IP + PORT = SOCKET.</li>
+        </ul>
+        <h3>Numere</h3>
+        <p>MAC 6 bytes · OUI 3 bytes (ID pe 22 biți) · IPv4 4 bytes · IPv6 128 biți · tag VLAN 4 bytes · TPID 0x8100 · PCP / DEI / VID = 3 / 1 / 12 biți · DHCP pe UDP 67 / 68 · ARP OpCode 1 / 2 · 5 RIR.</p>
+        <h3>Evaluare</h3>
+        <p>Nota = (examen + activitate pe parcurs) / 2, rotunjită după regulamentul UPT. Laborator: 3 teste grilă, promovare cu media minimum 5.</p>
+      </section>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+"use strict";
+
+const TOPICS = [
+  ["mac", "Adrese MAC"], ["ip", "Clase IP"], ["mask", "Măști și subnetting"], ["arp", "ARP"], ["proxy", "ARP Proxy"],
+  ["dhcp", "DHCP"], ["osi", "Nivele OSI"], ["nat", "NAT și rutare"], ["vlan", "VLAN și management"]
+];
+const TNAME = Object.fromEntries(TOPICS);
+
+/* ───────────── analiza adreselor (folosită de explicații și de generatoare) ───────────── */
+function macInfo(s) {
+  const b = parseInt(s.slice(0, 2), 16);
+  return { s: s, lo: s.charAt(1).toUpperCase(), nib: (b & 15).toString(2).padStart(4, "0"), b0: b & 1, b1: (b >> 1) & 1, bc: /^ff([:-]ff){5}$/i.test(s) };
+}
+function macKind(m) { return m.bc ? "broadcast" : (m.b0 ? "multicast" : "unicast") + ", " + (m.b1 ? "locală" : "globală"); }
+function ipInfo(s) {
+  const o = s.split(".").map(Number), a = o[0];
+  const cls = a <= 127 ? "A" : a <= 191 ? "B" : a <= 223 ? "C" : a <= 239 ? "D" : "E";
+  const priv = a === 10 || (a === 172 && o[1] >= 16 && o[1] <= 31) || (a === 192 && o[1] === 168);
+  return { s: s, o: o, a: a, cls: cls, priv: priv };
+}
+function ipKind(m) {
+  if (m.cls === "D") return "multicast";
+  if (m.cls === "E") return "experimentală";
+  if (m.priv) return "privată (" + (m.a === 10 ? "10.x.x.x" : m.a === 172 ? "172.16 – 172.31" : "192.168.x.x") + ")";
+  if (m.a === 172) return "publică (" + m.o[1] + " nu e între 16 și 31)";
+  if (m.a === 192) return "publică (" + m.o[1] + " nu e 168)";
+  if (m.cls === "A") return "publică (nu începe cu 10)";
+  return "publică";
+}
+function ynCell(y) { return '<td class="yn ' + (y ? "y" : "n") + '">' + (y ? "✓ da" : "✗ nu") + '</td>'; }
+function macTable(list, test, head) {
+  return '<div class="tbl"><table><thead><tr><th>' + (head || "Adresa") + '</th><th>Cifra a 2-a</th><th>Biți</th><th>Tip</th><th>Bifezi?</th></tr></thead><tbody>' +
+    list.map(function (s) {
+      const m = macInfo(s);
+      return '<tr><td><code>' + s + '</code></td><td><code>' + m.lo + '</code></td><td><span class="bits">' + m.nib.slice(0, 2) + '<i class="b1">' + m.nib.charAt(2) + '</i><i class="b0">' + m.nib.charAt(3) + '</i></span></td><td>' + macKind(m) + '</td>' + ynCell(test(m)) + '</tr>';
+    }).join("") + '</tbody></table></div>';
+}
+function ipTable(list, test) {
+  return '<div class="tbl"><table><thead><tr><th>Adresa</th><th>Primul octet</th><th>Clasa</th><th>Tip</th><th>Bifezi?</th></tr></thead><tbody>' +
+    list.map(function (s) {
+      const m = ipInfo(s), b = m.a.toString(2).padStart(8, "0");
+      return '<tr><td><code>' + s + '</code></td><td>' + m.a + ' = <span class="bits">' + b.slice(0, 4) + ' ' + b.slice(4) + '</span></td><td>' + m.cls + '</td><td>' + ipKind(m) + '</td>' + ynCell(test(m)) + '</tr>';
+    }).join("") + '</tbody></table></div>';
+}
+/* Întrebare „bifează adresele…”: răspunsurile corecte și tabelul din explicație vin din aceeași regulă */
+function setQ(id, t, q, list, test, intro, tip, head) {
+  const mac = t === "mac", info = mac ? macInfo : ipInfo;
+  return { id: id, t: t, q: q,
+    o: list.map(function (s) { return ["<code>" + s + "</code>", test(info(s)) ? 1 : 0]; }),
+    e: '<p>' + intro + '</p>' + (mac ? macTable(list, test, head) : ipTable(list, test)) + (tip ? '<p class="tip">' + tip + '</p>' : "") };
+}
+
+/* Rețeaua folosită la întrebările despre ARP Proxy */
+const NET = `<p>Rețeaua: PC1 e în <code>10.0.1.0/24</code>, PC2 în <code>10.0.2.0/24</code>, iar între ele e routerul R, cu ARP Proxy activ. PC1 are gateway-ul 10.0.1.1, dar masca greșită, <b>/16</b>.</p>
+<div class="tbl"><table><thead><tr><th>Dispozitiv</th><th>IP</th><th>MAC</th></tr></thead><tbody>
+<tr><td>PC1</td><td><code>10.0.1.10/16</code></td><td><code>08:00:27:aa:bb:cc</code></td></tr>
+<tr><td>R, placa eth0 (spre PC1)</td><td><code>10.0.1.1/24</code></td><td><code>00:1a:2b:3c:4d:01</code></td></tr>
+<tr><td>R, placa eth1 (spre PC2)</td><td><code>10.0.2.1/24</code></td><td><code>00:1a:2b:3c:4d:02</code></td></tr>
+<tr><td>PC2</td><td><code>10.0.2.20/24</code></td><td><code>3c:7c:3f:4e:df:89</code></td></tr>
+</tbody></table></div>`;
+
+/* Fiecare întrebare: id, t (subiect), q (enunț), o ([text, corect?]), e (explicație) */
+const Q = [
+/* ───────────── MAC ───────────── */
+{ id: "mac1", t: "mac",
+  q: `Adresa MAC <code>02-00-4C-4F-4F-50</code> este:`,
+  o: [["Unicast", 1], ["Multicast", 0], ["Administrată local (LAA)", 1], ["Unică la nivel global (UAA)", 0]],
+  e: `<ol>
+<li>Contează doar <b>primul byte</b>: <code>02</code>.</li>
+<li>Fiecare cifră hex devine 4 biți: <code>0</code> → <code>0000</code>, <code>2</code> → <code>0010</code>, deci <span class="bits">0000 00<i class="b1">1</i><i class="b0">0</i></span>.</li>
+<li><b>b0</b> (ultimul bit din dreapta) = 0 ⇒ <b>unicast</b>.</li>
+<li><b>b1</b> (penultimul bit) = 1 ⇒ <b>administrată local</b>. Astfel de adrese primesc de obicei mașinile virtuale (pag. 26).</li>
+</ol>
+<p class="tip">Scurtătură: dacă a doua cifră hex este 2, 6, A sau E, adresa e mereu unicast locală.</p>` },
+
+{ id: "mac2", t: "mac",
+  q: `Care dintre adresele MAC următoare sunt <b>multicast</b>?`,
+  o: [["<code>33:33:00:00:00:01</code>", 1], ["<code>3C:7C:3F:4E:DF:89</code>", 0], ["<code>01:00:5E:7F:FF:FA</code>", 1], ["<code>AA:BB:CC:00:11:22</code>", 0]],
+  e: `<p>Te uiți la <b>a doua cifră hex a primului byte</b>. Dacă e impară, ultimul bit (b0) e 1 ⇒ multicast.</p>
+<div class="tbl"><table><thead><tr><th>Adresa</th><th>Cifra</th><th>Binar</th><th>b0</th><th>Rezultat</th></tr></thead><tbody>
+<tr><td><code>33:…</code></td><td>3</td><td><span class="bits">00<i class="b1">1</i><i class="b0">1</i></span></td><td>1</td><td>multicast</td></tr>
+<tr><td><code>3C:…</code></td><td>C</td><td><span class="bits">11<i class="b1">0</i><i class="b0">0</i></span></td><td>0</td><td>unicast (exemplul din curs, pag. 24)</td></tr>
+<tr><td><code>01:…</code></td><td>1</td><td><span class="bits">00<i class="b1">0</i><i class="b0">1</i></span></td><td>1</td><td>multicast (intervalul 01:00:5E din curs)</td></tr>
+<tr><td><code>AA:…</code></td><td>A</td><td><span class="bits">10<i class="b1">1</i><i class="b0">0</i></span></td><td>0</td><td>unicast (și locală, b1 = 1)</td></tr>
+</tbody></table></div>` },
+
+{ id: "mac3", t: "mac",
+  q: `Adresa MAC <code>1C:87:2C:41:C8:37</code> (din tabela ARP din curs) este:`,
+  o: [["Unicast", 1], ["Multicast", 0], ["Administrată global (UAA)", 1], ["Administrată local (LAA)", 0]],
+  e: `<ol>
+<li>Primul byte: <code>1C</code>.</li>
+<li><code>1</code> → <code>0001</code>, <code>C</code> → <code>1100</code> ⇒ <span class="bits">0001 11<i class="b1">0</i><i class="b0">0</i></span>.</li>
+<li>b0 = 0 ⇒ <b>unicast</b>; b1 = 0 ⇒ <b>administrată global</b>.</li>
+</ol>
+<p class="tip">Ultimul byte, <code>37</code>, e impar, dar nu contează: regula se aplică numai primului byte.</p>` },
+
+{ id: "mac4", t: "mac",
+  q: `Adresa MAC <code>DE:92:E9:46:FE:39</code> este:`,
+  o: [["Unicast", 1], ["Multicast", 0], ["Administrată global (UAA)", 0], ["Administrată local (LAA)", 1]],
+  e: `<ol>
+<li>Primul byte: <code>DE</code>.</li>
+<li><code>D</code> → <code>1101</code>, <code>E</code> → <code>1110</code> ⇒ <span class="bits">1101 11<i class="b1">1</i><i class="b0">0</i></span>.</li>
+<li>b0 = 0 ⇒ <b>unicast</b>; b1 = 1 ⇒ <b>administrată local</b>.</li>
+</ol>
+<p class="tip">Capcană: <code>D</code> e impar, dar e prima cifră. Decide a doua cifră, <code>E</code>, care e pară.</p>` },
+
+{ id: "mac5", t: "mac",
+  q: `Ce afirmații despre o adresă MAC EUI-48 sunt corecte?`,
+  o: [["Are 48 de biți, adică 6 bytes", 1], ["Primii 3 bytes (OUI) identifică producătorul", 1], ["Ultimii 3 bytes sunt atribuiți de IEEE fiecărui dispozitiv", 0], ["Se folosește la nivelul 3 OSI", 0]],
+  e: `<ul>
+<li>48 de biți = 6 bytes, scriși în hex și despărțiți prin <code>:</code> sau <code>-</code> (pag. 22). ✓</li>
+<li>OUI = primii 3 bytes, atribuiți de IEEE fiecărui producător (pag. 23). ✓</li>
+<li>Ultimii 3 bytes (partea „NIC specific”) îi gestionează <b>producătorul</b>, nu IEEE, cu condiția să fie unici. ✗</li>
+<li>Adresa MAC este la nivelul 2 OSI. La nivelul 3 se folosesc adrese IP. ✗</li>
+</ul>` },
+
+{ id: "mac6", t: "mac",
+  q: `Pe câți biți este, de fapt, ID-ul unui producător din OUI?`,
+  o: [["24", 0], ["22", 1], ["48", 0], ["16", 0]],
+  e: `<ol>
+<li>OUI = 3 bytes = 3 × 8 = 24 de biți.</li>
+<li>Primii 2 biți din primul byte (b0 și b1) au rol special: unicast/multicast și global/local.</li>
+<li>Rămân 24 − 2 = <b>22 de biți</b> pentru ID-ul producătorului (pag. 23).</li>
+</ol>` },
+
+{ id: "mac7", t: "mac",
+  q: `Despre adresa MAC <code>FF:FF:FF:FF:FF:FF</code>, ce este corect?`,
+  o: [["Este adresa de broadcast", 1], ["Cadrul ajunge la toate dispozitivele conectate direct la rețea", 1], ["Este folosită frecvent de protocolul ARP", 1], ["Poate fi adresa sursă a unui dispozitiv", 0]],
+  e: `<ul>
+<li>Toți cei 48 de biți sunt 1 ⇒ adresa de broadcast (pag. 25). ✓</li>
+<li>Cadrul este trimis tuturor dispozitivelor conectate direct la rețea. ✓</li>
+<li>Cel mai des o folosește ARP, la ARP Request. ✓</li>
+<li>Adresa sursă identifică un singur dispozitiv, deci trebuie să fie unicast (b0 = 0). FF are b0 = 1. ✗</li>
+</ul>` },
+
+setQ("mac8", "mac", `Bifează adresele MAC <b>unicast globale</b> (UAA), adică adrese unice la nivel global.`,
+  ["00:1A:2B:3C:4D:5E", "3C:2A:F4:DB:AD:DB", "02:42:AC:11:00:02", "01:00:5E:00:00:FB", "A4:83:E7:12:34:57", "5A:11:22:33:44:55", "FF:FF:FF:FF:FF:FF"],
+  m => !m.bc && !m.b0 && !m.b1,
+  "Cauți b0 = 0 (unicast) și b1 = 0 (globală). Te uiți doar la a doua cifră hex a primului octet: ultimii ei doi biți trebuie să fie 00, deci cifra poate fi doar 0, 4, 8 sau C.",
+  "Capcane: <code>A4:…:57</code> se termină cu un octet impar, dar contează doar primul octet. <code>FF:FF:…</code> e broadcast, nu adresa unui dispozitiv."),
+
+setQ("mac9", "mac", `Bifează adresele MAC <b>multicast</b>.`,
+  ["01:80:C2:00:00:0E", "33:33:FF:12:34:56", "0C:4D:E9:A0:11:23", "E3:00:11:22:33:44", "9A:00:00:00:00:01", "10:BF:48:00:00:01"],
+  m => !m.bc && !!m.b0,
+  "Multicast înseamnă b0 = 1, ultimul bit al primului octet. Asta se întâmplă când a doua cifră hex a primului octet e impară: 1, 3, 5, 7, 9, B, D, F.",
+  "Capcane: la <code>9A</code> și <code>10</code> prima cifră e impară, dar decide a doua. La <code>0C:…:23</code> ultimul octet e impar, dar nu contează."),
+
+setQ("mac10", "mac", `Bifează adresele MAC <b>administrate local</b> (LAA).`,
+  ["02:00:00:00:00:01", "06:1B:44:11:3A:B7", "AE:12:34:56:78:9A", "A0:B3:CC:DD:EE:FF", "2C:54:91:88:C9:E3", "08:00:27:AA:BB:CC"],
+  m => !m.bc && !!m.b1,
+  "Locală înseamnă b1 = 1, penultimul bit al primului octet. A doua cifră hex trebuie să fie 2, 3, 6, 7, A, B, E sau F.",
+  "<code>08:00:27</code> e prefixul folosit de VirtualBox. Deși placa e a unei mașini virtuale, b1 = 0, deci adresa e globală. Decid biții, nu tipul dispozitivului."),
+
+setQ("mac11", "mac", `Bifează adresele MAC <b>unicast</b>, globale sau locale.`,
+  ["00:05:CD:35:99:F3", "DA:F4:DF:EE:CE:ED", "01:00:5E:7F:00:01", "FF:FF:FF:FF:FF:FF", "66:AD:EA:7C:82:56", "B7:12:00:00:00:00"],
+  m => !m.bc && !m.b0,
+  "Unicast înseamnă b0 = 0: a doua cifră hex a primului octet e pară (0, 2, 4, 6, 8, A, C, E). Nu contează dacă e globală sau locală.",
+  "<code>00:05:CD…</code>, <code>DA:F4…</code> și <code>66:AD…</code> apar în tabela <code>arp -an</code> din curs (pag. 54)."),
+
+setQ("mac12", "mac", `Bifează adresele MAC <b>multicast administrate local</b>.`,
+  ["33:33:00:00:00:01", "0B:11:22:33:44:55", "01:00:5E:00:00:01", "0A:11:22:33:44:55", "C5:00:00:00:00:00", "47:AB:CD:EF:01:23"],
+  m => !m.bc && !!m.b0 && !!m.b1,
+  "Trebuie ambii biți pe 1: b0 = 1 (multicast) și b1 = 1 (locală). Ultimii doi biți ai celei de-a doua cifre hex sunt 11, deci cifra e 3, 7, B sau F."),
+
+setQ("mac13", "mac", `Ce valori poate avea <b>primul octet</b> al unei adrese MAC unicast globale?`,
+  ["00", "3C", "A4", "02", "01", "1E"],
+  m => !m.b0 && !m.b1,
+  "Unicast globală ⇒ b0 = 0 și b1 = 0 ⇒ ultimii doi biți ai octetului sunt 00 ⇒ a doua cifră hex e 0, 4, 8 sau C.",
+  "Tabel rapid pentru a doua cifră: 0, 4, 8, C = unicast global · 2, 6, A, E = unicast local · 1, 5, 9, D = multicast global · 3, 7, B, F = multicast local.",
+  "Primul octet"),
+
+{ id: "mac14", t: "mac",
+  q: `A doua cifră hex a primului octet al unei adrese MAC este <code>7</code>. Ce este adevărat?`,
+  o: [["Adresa este multicast", 1], ["Adresa este unicast", 0], ["Adresa este administrată local", 1], ["Adresa este administrată global", 0]],
+  e: `<ol>
+<li><code>7</code> = 4 + 2 + 1 ⇒ <span class="bits">01<i class="b1">1</i><i class="b0">1</i></span>.</li>
+<li>b0 (ultimul bit) = 1 ⇒ <b>multicast</b>.</li>
+<li>b1 (penultimul bit) = 1 ⇒ <b>administrată local</b>.</li>
+</ol>
+<p class="tip">Tabel rapid pentru a doua cifră: 0, 4, 8, C = unicast global · 2, 6, A, E = unicast local · 1, 5, 9, D = multicast global · 3, 7, B, F = multicast local.</p>` },
+
+/* ───────────── IP ───────────── */
+{ id: "ip1", t: "ip",
+  q: `Care dintre adresele următoare sunt <b>private</b>?`,
+  o: [["<code>10.200.1.1</code>", 1], ["<code>172.32.5.1</code>", 0], ["<code>192.168.100.4</code>", 1], ["<code>172.31.255.1</code>", 1], ["<code>192.169.0.1</code>", 0]],
+  e: `<p>Intervalele private din curs (pag. 36): <code>10.x.x.x</code>, <code>172.16.x.x – 172.31.x.x</code>, <code>192.168.x.x</code>.</p>
+<ol>
+<li><code>10.200.1.1</code> începe cu 10 ⇒ privată.</li>
+<li><code>172.32.5.1</code>: al doilea octet e 32, iar 32 &gt; 31 ⇒ publică.</li>
+<li><code>192.168.100.4</code> începe cu 192.168 ⇒ privată.</li>
+<li><code>172.31.255.1</code>: 31 e între 16 și 31 ⇒ privată.</li>
+<li><code>192.169.0.1</code>: 169 ≠ 168 ⇒ publică.</li>
+</ol>` },
+
+{ id: "ip2", t: "ip",
+  q: `Adresa <code>191.255.0.1</code> face parte din clasa:`,
+  o: [["A", 0], ["B", 1], ["C", 0], ["D", 0]],
+  e: `<ol>
+<li>Contează doar primul octet: 191.</li>
+<li>191 = 128 + 32 + 16 + 8 + 4 + 2 + 1 ⇒ <span class="bits">1011 1111</span>. Începe cu <code>10</code> ⇒ clasa B.</li>
+<li>Verificare: clasa B are intervalul 128–191. 191 e ultima valoare din B; 192 ar fi fost deja clasa C.</li>
+</ol>` },
+
+{ id: "ip3", t: "ip",
+  q: `Adresa <code>223.1.1.1</code> este:`,
+  o: [["Din clasa C", 1], ["Din clasa D", 0], ["Publică", 1], ["Privată", 0]],
+  e: `<ol>
+<li>223 ∈ 192–223 ⇒ <b>clasa C</b> (ultima valoare din C; 224 ar fi clasa D).</li>
+<li>Singurul interval privat din clasa C este 192.168.x.x. Adresa nu începe cu 192.168 ⇒ <b>publică</b>.</li>
+</ol>` },
+
+{ id: "ip4", t: "ip",
+  q: `Despre adresa <code>127.0.0.1</code>, ce este corect?`,
+  o: [["Este o adresă de loopback", 1], ["Face parte din clasa A, după intervalul din curs", 1], ["Este rutabilă în Internet", 0], ["Este o adresă multicast", 0]],
+  e: `<ul>
+<li>127.0.0.0/8 e rezervat pentru loopback și nu e rutabil nici în afara host-ului (pag. 34). ✓ și ✗ pentru „rutabilă”.</li>
+<li>Cursul dă clasa A ca 0.0.0.0 – 127.255.255.255 (pag. 30), deci 127 intră în clasa A. ✓</li>
+<li>Multicast este clasa D, 224–239. ✗</li>
+</ul>` },
+
+{ id: "ip5", t: "ip",
+  q: `Un calculator are adresa <code>169.254.10.20</code>. Ce înseamnă asta?`,
+  o: [["Nu a primit corect o adresă și și-a asignat-o singur", 1], ["Este o adresă din clasa D", 0], ["Este o adresă privată din rețeaua unui ISP", 0], ["Este o adresă publică obișnuită", 0]],
+  e: `<ul>
+<li>169.254.0.0/16 nu e o clasă propriu-zisă: e intervalul pe care un host și-l asignează automat când nu primește corect o adresă, de exemplu când DHCP nu răspunde (pag. 34). ✓</li>
+<li>Clasa D începe de la 224. ✗</li>
+<li>Rețelele private ale unui ISP folosesc 100.64.0.0/10, nu 169.254. ✗</li>
+</ul>` },
+
+{ id: "ip6", t: "ip",
+  q: `Adresa <code>239.255.255.250</code> este:`,
+  o: [["Din clasa D", 1], ["Multicast", 1], ["Din clasa E", 0], ["Privată", 0]],
+  e: `<ol>
+<li>239 = 128 + 64 + 32 + 8 + 4 + 2 + 1 ⇒ <span class="bits">1110 1111</span>. Începe cu <code>1110</code> ⇒ clasa D.</li>
+<li>Intervalul 224–239 (clasa D) e rezervat pentru multicast (pag. 30, 35).</li>
+<li>Clasa E începe de la 240. Adresele private sunt doar 10.x, 172.16–31.x și 192.168.x.</li>
+</ol>` },
+
+{ id: "ip7", t: "ip",
+  q: `Pentru clasa C, ce este corect?`,
+  o: [["Masca implicită este 255.255.255.0", 1], ["Are 8 biți de host", 1], ["Masca implicită este 255.255.0.0", 0], ["Are 16 biți de host", 0]],
+  e: `<p>Clasa C: 192.0.0.0 – 223.255.255.255, mască implicită 255.255.255.0, adică 24 de biți de rețea și 32 − 24 = <b>8 biți de host</b> (pag. 30). 255.255.0.0 și 16 biți de host sunt pentru clasa B.</p>` },
+
+{ id: "ip8", t: "ip",
+  q: `Ce adresă trimite date către toate host-urile din rețeaua locală, indiferent de subrețea?`,
+  o: [["<code>255.255.255.255</code>", 1], ["<code>0.0.0.0</code>", 0], ["<code>224.0.0.1</code>", 0], ["Adresa de rețea a subrețelei", 0]],
+  e: `<ul>
+<li><code>255.255.255.255</code> este broadcast local, indiferent de subrețea (pag. 35, 42). ✓</li>
+<li>Broadcast-ul unei subrețele (biții de host pe 1) ajunge doar în subrețeaua ei, nu în toate.</li>
+<li><code>0.0.0.0</code> înseamnă „toate adresele” în tabela de rutare, iar <code>224.0.0.1</code> e multicast.</li>
+</ul>` },
+
+setQ("ip9", "ip", `Bifează adresele din <b>clasa B</b>.`,
+  ["128.0.0.1", "191.200.3.4", "172.16.5.4", "127.0.0.1", "192.0.1.1", "10.172.16.1"],
+  m => m.cls === "B",
+  "Clasa se decide <b>doar după primul octet</b>: A 0–127, B 128–191, C 192–223, D 224–239, E 240–255 (pag. 30). Clasa B înseamnă primul octet între 128 și 191, adică în binar începe cu <code>10</code>.",
+  "Capcană: <code>10.172.16.1</code> conține „172.16”, dar primul octet e 10 ⇒ clasa A."),
+
+setQ("ip10", "ip", `Bifează adresele din <b>clasa C</b>.`,
+  ["192.168.1.1", "223.255.0.1", "200.10.10.10", "224.0.0.5", "191.168.1.1", "12.192.168.1"],
+  m => m.cls === "C",
+  "Clasa C înseamnă primul octet între 192 și 223, adică în binar începe cu <code>110</code>.",
+  "La limite: 191 e încă clasa B, iar 224 e deja clasa D."),
+
+setQ("ip11", "ip", `Bifează adresele din <b>clasa A</b>, după intervalele din curs.`,
+  ["1.1.1.1", "126.10.20.30", "127.0.0.1", "10.0.0.1", "128.10.0.1", "172.16.0.1"],
+  m => m.cls === "A",
+  "Clasa A înseamnă primul octet între 0 și 127, adică în binar începe cu <code>0</code>.",
+  "Cursul dă clasa A ca 0.0.0.0 – 127.255.255.255 (pag. 30), deci și 127.0.0.1 (loopback) intră în clasa A. Unele surse spun 1–126; la examen urmezi cursul."),
+
+setQ("ip18", "ip", `Bifează adresele din <b>clasa D</b>.`,
+  ["224.0.0.1", "239.255.255.250", "230.1.2.3", "240.0.0.1", "223.255.255.255", "208.67.222.222"],
+  m => m.cls === "D",
+  "Clasa D înseamnă primul octet între 224 și 239, adică în binar începe cu <code>1110</code>. E rezervată pentru multicast."),
+
+setQ("ip12", "ip", `Bifează adresele <b>private din clasa B</b>.`,
+  ["172.16.0.1", "172.31.200.7", "172.20.10.5", "172.32.0.1", "172.15.255.254", "10.16.0.1", "192.168.16.1"],
+  m => m.priv && m.cls === "B",
+  "Sunt două condiții: clasa B (primul octet 128–191) <b>și</b> privată. Singurul interval privat din clasa B e 172.16.0.0 – 172.31.255.255 (172.16.0.0/12). Deci primul octet trebuie să fie 172, iar al doilea între 16 și 31.",
+  "<code>10.16.0.1</code> și <code>192.168.16.1</code> sunt private, dar din clasele A și C."),
+
+setQ("ip13", "ip", `Bifează adresele <b>private</b>, din oricare clasă.`,
+  ["10.255.255.254", "192.168.0.100", "172.24.1.1", "11.0.0.1", "192.169.1.1", "172.33.1.1", "8.8.8.8"],
+  m => m.priv,
+  "Private sunt doar trei intervale (pag. 36): 10.x.x.x (clasa A), 172.16.x.x – 172.31.x.x (clasa B) și 192.168.x.x (clasa C). Orice altă adresă din clasele A, B, C e publică."),
+
+setQ("ip14", "ip", `Bifează adresele <b>publice din clasa C</b>.`,
+  ["193.226.12.13", "192.167.5.5", "223.1.2.3", "192.168.5.5", "8.8.8.8", "225.1.1.1"],
+  m => !m.priv && m.cls === "C",
+  "Trebuie clasa C (primul octet 192–223) și să <b>nu</b> fie în 192.168.x.x, singurul interval privat din clasa C.",
+  "<code>193.226.12.13</code> e una dintre adresele date ca exemplu în curs (pag. 27)."),
+
+{ id: "ip15", t: "ip",
+  q: `Adresa <code>172.31.0.1</code> este:`,
+  o: [["Din clasa A", 0], ["Din clasa B", 1], ["Din clasa C", 0], ["Privată", 1], ["Publică", 0], ["Din intervalul 172.16.0.0/12", 1]],
+  e: `<ol>
+<li>Primul octet: 172 = 128 + 32 + 8 + 4 ⇒ <span class="bits">1010 1100</span>. Începe cu <code>10</code> ⇒ <b>clasa B</b> (128–191).</li>
+<li>Al doilea octet: 31. Intervalul privat din clasa B e 172.16 – 172.31, iar 31 e chiar ultima valoare ⇒ <b>privată</b>.</li>
+<li>172.16.0.0/12 este exact intervalul 172.16.0.0 – 172.31.255.255 ⇒ adresa face parte din el.</li>
+</ol>
+<p class="tip">172.32.0.1 ar fi fost publică. Granița e între 31 și 32.</p>` },
+
+{ id: "ip16", t: "ip",
+  q: `Adresa <code>10.172.16.5</code> este:`,
+  o: [["Din clasa A", 1], ["Din clasa B", 0], ["Privată", 1], ["Din intervalul privat 172.16.0.0/12", 0]],
+  e: `<ol>
+<li>Clasa se decide doar după <b>primul</b> octet: 10 = <span class="bits">0000 1010</span>. Începe cu <code>0</code> ⇒ <b>clasa A</b>.</li>
+<li>Toate adresele 10.x.x.x sunt private (10.0.0.0/8) ⇒ <b>privată</b>.</li>
+<li>„172.16” apare în octeții 2 și 3, dar acolo nu decide nimic. Intervalul 172.16.0.0/12 cere ca primul octet să fie 172.</li>
+</ol>` },
+
+{ id: "ip17", t: "ip",
+  q: `Ce asocieri interval privat – clasă sunt corecte (pag. 36)?`,
+  o: [["10.0.0.0/8 – clasa A", 1], ["172.16.0.0/12 – clasa B", 1], ["192.168.0.0/16 – clasa C", 1], ["172.16.0.0/12 – clasa C", 0], ["192.168.0.0/16 – clasa B", 0]],
+  e: `<ul>
+<li>10 ∈ 0–127 ⇒ 10.0.0.0/8 e în clasa A.</li>
+<li>172 ∈ 128–191 ⇒ 172.16.0.0/12 e în clasa B.</li>
+<li>192 ∈ 192–223 ⇒ 192.168.0.0/16 e în clasa C.</li>
+</ul>
+<p class="tip">Ordinea e ușor de ținut minte: A, B, C ↔ 10, 172, 192, adică ordinea crescătoare a primului octet.</p>` },
+
+{ id: "ip19", t: "ip",
+  q: `Câte rețele de tip <code>/16</code> cuprinde intervalul privat <code>172.16.0.0/12</code>?`,
+  o: [["16", 1], ["12", 0], ["4", 0], ["32", 0]],
+  e: `<ol>
+<li>Biți împrumutați: 16 − 12 = 4 ⇒ 2⁴ = <b>16</b> rețele /16.</li>
+<li>Verificare: /12 = 255.240.0.0. Pe al doilea octet, blocul e 256 − 240 = 16, deci intervalul ține de la 172.16 la 172.16 + 16 − 1 = 172.31.</li>
+<li>Le numeri: 172.16, 172.17, …, 172.31 ⇒ 31 − 16 + 1 = 16.</li>
+</ol>` },
+
+/* ───────────── MĂȘTI ───────────── */
+{ id: "mask1", t: "mask",
+  q: `Ce mască corespunde prefixului <code>/20</code>?`,
+  o: [["255.255.240.0", 1], ["255.255.255.240", 0], ["255.255.224.0", 0], ["255.240.0.0", 0]],
+  e: `<ol>
+<li>/20 = 20 de biți de 1 = 8 + 8 + 4.</li>
+<li>Primii doi octeți sunt plini: 255.255.</li>
+<li>Al treilea octet are 4 biți de 1: <span class="bits">1111 0000</span> = 128 + 64 + 32 + 16 = 240.</li>
+<li>Ultimul octet e 0 ⇒ <b>255.255.240.0</b>.</li>
+</ol>
+<p class="tip">Celelalte variante: 255.255.255.240 = /28, 255.255.224.0 = /19, 255.240.0.0 = /12.</p>` },
+
+{ id: "mask2", t: "mask",
+  q: `Care dintre măștile următoare sunt <b>valide</b>?`,
+  o: [["255.255.255.248", 1], ["255.255.254.0", 1], ["255.255.255.193", 0], ["255.0.255.0", 0], ["255.255.253.0", 0]],
+  e: `<p>O mască validă are toți biții de 1 la început, apoi toți biții de 0, fără întreruperi (pag. 31).</p>
+<ul>
+<li>248 = <span class="bits">1111 1000</span> ⇒ validă (/29).</li>
+<li>254 = <span class="bits">1111 1110</span>, urmat de 0 ⇒ validă (/23).</li>
+<li>193 = <span class="bits">1100 0001</span>: apare un 1 după zerouri ⇒ invalidă (exemplul din curs).</li>
+<li>255.0.255.0: după un octet de 0 vine iar 255 ⇒ invalidă.</li>
+<li>253 = <span class="bits">1111 1101</span> ⇒ invalidă (exemplul din curs).</li>
+</ul>
+<p class="tip">Un octet de mască poate fi doar 0, 128, 192, 224, 240, 248, 252, 254 sau 255, iar după primul octet diferit de 255 urmează numai 0.</p>` },
+
+{ id: "mask3", t: "mask",
+  q: `Câte adrese de host utilizabile are o rețea <code>/28</code>?`,
+  o: [["16", 0], ["14", 1], ["30", 0], ["12", 0]],
+  e: `<ol>
+<li>Biți de host = 32 − 28 = 4.</li>
+<li>Adrese în total = 2⁴ = 16.</li>
+<li>Scazi adresa de rețea și adresa de broadcast: 16 − 2 = <b>14</b>.</li>
+</ol>
+<p class="tip">Formula din curs (pag. 38): host-uri = 2<sup>32 − n</sup> − 2.</p>` },
+
+{ id: "mask4", t: "mask",
+  q: `Pentru adresa <code>192.168.10.77/27</code>, ce este corect?`,
+  o: [["Adresa de rețea este 192.168.10.64", 1], ["Adresa de broadcast este 192.168.10.95", 1], ["Prima adresă utilizabilă este 192.168.10.65", 1], ["Rețeaua are 32 de host-uri utilizabile", 0]],
+  e: `<ol>
+<li>/27 = 8 + 8 + 8 + 3 ⇒ masca 255.255.255.224 (224 = <span class="bits">1110 0000</span>).</li>
+<li>Primii trei octeți se copiază: 192.168.10. Calculezi doar ultimul.</li>
+<li>77 = 64 + 8 + 4 + 1 ⇒ <span class="bits">0100 1101</span>.</li>
+<li>AND cu masca:<pre class="calc">   77 = 0100 1101
+& 224 = 1110 0000
+─────────────────
+        0100 0000 = 64</pre>Adresa de rețea: <b>192.168.10.64</b>.</li>
+<li>Mărimea blocului: 256 − 224 = 32. Broadcast = 64 + 32 − 1 = <b>192.168.10.95</b>.</li>
+<li>Adrese utilizabile: .65 – .94, adică 2⁵ − 2 = <b>30</b> de host-uri, nu 32.</li>
+</ol>` },
+
+{ id: "mask5", t: "mask",
+  q: `Calculatoarele <code>10.0.5.10/22</code> și <code>10.0.6.20/22</code> pot comunica direct, fără router?`,
+  o: [["Da, sunt în aceeași rețea, 10.0.4.0/22", 1], ["Nu, au nevoie de router", 0], ["Da, pentru că amândouă sunt din clasa A", 0], ["Nu, pentru că sunt adrese private", 0]],
+  e: `<ol>
+<li>/22 = 8 + 8 + 6 ⇒ 255.255.252.0 (252 = <span class="bits">1111 1100</span>).</li>
+<li>Octetul care contează e al treilea. Blocul = 256 − 252 = 4, deci rețelele încep la 0, 4, 8, 12…</li>
+<li>AND pentru primul calculator:<pre class="calc">    5 = 0000 0101
+& 252 = 1111 1100
+─────────────────
+        0000 0100 = 4</pre></li>
+<li>AND pentru al doilea:<pre class="calc">    6 = 0000 0110
+& 252 = 1111 1100
+─────────────────
+        0000 0100 = 4</pre></li>
+<li>Amândouă dau 10.0.4.0 ⇒ aceeași rețea (10.0.4.0 – 10.0.7.255) ⇒ comunică direct.</li>
+</ol>
+<p class="tip">Clasa nu decide nimic aici. Contează doar dacă prefixul de rețea e același (pag. 31, 41).</p>` },
+
+{ id: "mask6", t: "mask",
+  q: `Împarți rețeaua <code>172.25.0.0/16</code> în subrețele <code>/19</code>. Ce este corect?`,
+  o: [["Se obțin 8 subrețele", 1], ["Fiecare subrețea are 8190 de host-uri utilizabile", 1], ["Se obțin 19 subrețele", 0], ["172.25.31.200 și 172.25.32.200 sunt în aceeași subrețea", 0]],
+  e: `<ol>
+<li>Biți împrumutați: 19 − 16 = 3 ⇒ 2³ = <b>8 subrețele</b>.</li>
+<li>Biți de host: 32 − 19 = 13 ⇒ 2¹³ − 2 = 8192 − 2 = <b>8190</b> host-uri pe subrețea.</li>
+<li>/19 ⇒ 255.255.224.0. Blocul pe al treilea octet: 256 − 224 = 32. 31 e în blocul 0–31, iar 32 în blocul 32–63 ⇒ subrețele diferite (exemplul din curs, pag. 39–41).</li>
+</ol>` },
+
+{ id: "mask7", t: "mask",
+  q: `Despre masca <code>255.255.255.252</code>, ce este corect?`,
+  o: [["Are notația /30", 1], ["Permite 2 host-uri utilizabile", 1], ["Are notația /29", 0], ["Permite 4 host-uri utilizabile", 0]],
+  e: `<ol>
+<li>252 = <span class="bits">1111 1100</span> = 6 biți de 1 ⇒ 8 + 8 + 8 + 6 = <b>/30</b>.</li>
+<li>Biți de host: 32 − 30 = 2 ⇒ 2² − 2 = 4 − 2 = <b>2 host-uri</b>.</li>
+</ol>` },
+
+{ id: "mask8", t: "mask",
+  q: `După curs, câte host-uri pot fi asignate într-o rețea <code>/31</code>?`,
+  o: [["0", 0], ["2", 1], ["1", 0], ["4", 0]],
+  e: `<p>Formula ar da 2¹ − 2 = 0, dar cursul (pag. 42) tratează /31 ca excepție: o rețea formată strict din <b>2 host-uri</b>, fără adresă de rețea și fără broadcast. La fel, /32 este o singură adresă, cu un singur host.</p>` },
+
+{ id: "mask9", t: "mask",
+  q: `Cum obții adresa de rețea (prefixul) dintr-o adresă IP și masca ei?`,
+  o: [["ȘI pe biți (AND) între IP și mască", 1], ["SAU pe biți (OR) între IP și mască", 0], ["AND între IP și masca negată", 0], ["Scazi masca din IP", 0]],
+  e: `<p>Pag. 31: prefixul de rețea = IP <b>AND</b> mască. Partea de host = IP AND masca negată (biții inversați). Exemplul din curs: 172.45.30.177 AND 255.255.255.224 = <b>172.45.30.160</b>, iar partea de host este 0.0.0.17.</p>` },
+
+{ id: "mask10", t: "mask",
+  q: `Câți biți de host are o rețea cu masca <code>255.255.255.192</code>?`,
+  o: [["6", 1], ["2", 0], ["26", 0], ["64", 0]],
+  e: `<ol>
+<li>Numeri biții de 1: fiecare 255 are 8, de trei ori ⇒ 24. 192 = <span class="bits">1100 0000</span> ⇒ încă 2. Total 26 ⇒ /26.</li>
+<li>Biți de host = 32 − 26 = <b>6</b>.</li>
+<li>Verificare: 2⁶ − 2 = 62 de host-uri utilizabile.</li>
+</ol>
+<p class="tip">Capcane: 2 sunt biții de 1 din ultimul octet, 26 e prefixul, iar 64 = 2⁶ e numărul total de adrese, nu de biți.</p>` },
+
+{ id: "mask11", t: "mask",
+  q: `Ai nevoie de o subrețea pentru <b>50</b> de calculatoare. Care e cel mai mare prefix (cea mai mică subrețea) în care încap toate?`,
+  o: [["/26", 1], ["/27", 0], ["/25", 0], ["/24", 0]],
+  e: `<ol>
+<li>Cauți cel mai mic număr de biți de host, h, pentru care 2ʰ − 2 ≥ 50.</li>
+<li>Încerci pe rând:<pre class="calc">h = 5 → 2⁵ − 2 = 30   prea puțin
+h = 6 → 2⁶ − 2 = 62   ajunge</pre></li>
+<li>Prefix = 32 − 6 = <b>/26</b>, adică masca 255.255.255.192.</li>
+<li>/25 (126 de host-uri) și /24 (254) ar merge și ele, dar sunt mai mari decât e nevoie. /27 are doar 30.</li>
+</ol>` },
+
+{ id: "mask12", t: "mask",
+  q: `Care este adresa de broadcast a rețelei din care face parte <code>10.20.30.40/20</code>?`,
+  o: [["10.20.31.255", 1], ["10.20.30.255", 0], ["10.20.16.255", 0], ["10.20.47.255", 0]],
+  e: `<ol>
+<li>/20 = 8 + 8 + 4 ⇒ masca 255.255.<b>240</b>.0. Octetul care contează e al treilea.</li>
+<li>AND pe al treilea octet:<pre class="calc">   30 = 0001 1110
+& 240 = 1111 0000
+─────────────────
+        0001 0000 = 16</pre>Adresa de rețea: 10.20.16.0.</li>
+<li>Bloc = 256 − 240 = 16 ⇒ pe al treilea octet rețeaua ține de la 16 la 16 + 16 − 1 = 31.</li>
+<li>Broadcast = toți biții de host pe 1 ⇒ <b>10.20.31.255</b>.</li>
+</ol>
+<p class="tip">10.20.30.255 ar fi broadcast doar la /24. La /20, și o parte din al treilea octet ține de host.</p>` },
+
+{ id: "mask13", t: "mask",
+  q: `Calculatorul A are <code>192.168.1.100/26</code>. Ce adrese pot primi alte calculatoare din <b>aceeași rețea</b> cu A?`,
+  o: [["<code>192.168.1.65</code>", 1], ["<code>192.168.1.126</code>", 1], ["<code>192.168.1.127</code>", 0], ["<code>192.168.1.64</code>", 0], ["<code>192.168.1.128</code>", 0], ["<code>192.168.1.63</code>", 0]],
+  e: `<ol>
+<li>/26 ⇒ 255.255.255.192. Bloc = 256 − 192 = 64, deci rețelele încep la 0, 64, 128, 192.</li>
+<li>100 e între 64 și 127 ⇒ rețea <b>192.168.1.64</b>, broadcast <b>192.168.1.127</b>.</li>
+<li>Adresele care se pot da host-urilor: .65 – .126 ⇒ .65 ✓ și .126 ✓.</li>
+<li>.64 e adresa de rețea și .127 e broadcast-ul, deci nu se dau host-urilor. .63 e în rețeaua dinainte (0–63), iar .128 în cea de după (128–191).</li>
+</ol>` },
+
+{ id: "mask14", t: "mask",
+  q: `Care dintre adresele următoare pot fi <b>adrese de rețea</b> pentru prefixul <code>/27</code>?`,
+  o: [["<code>192.168.5.96</code>", 1], ["<code>192.168.5.64</code>", 1], ["<code>192.168.5.224</code>", 1], ["<code>192.168.5.100</code>", 0], ["<code>192.168.5.48</code>", 0]],
+  e: `<ol>
+<li>/27 ⇒ 255.255.255.224. În ultimul octet, primii 3 biți sunt de rețea, ultimii 5 de host.</li>
+<li>O adresă de rețea are toți biții de host pe 0:<pre class="calc"> 64 = 010 00000   host = 00000  ✓
+ 96 = 011 00000   host = 00000  ✓
+224 = 111 00000   host = 00000  ✓
+ 48 = 001 10000   host = 10000  ✗
+100 = 011 00100   host = 00100  ✗</pre></li>
+<li>Mai rapid: bloc = 256 − 224 = 32, deci ultimul octet trebuie să fie multiplu de 32 (0, 32, 64, 96, 128, 160, 192, 224).</li>
+</ol>` },
+
+{ id: "mask15", t: "mask",
+  q: `O rețea are adresa <code>172.16.8.0</code> și broadcast-ul <code>172.16.11.255</code>. Ce mască are?`,
+  o: [["255.255.252.0 (/22)", 1], ["255.255.248.0 (/21)", 0], ["255.255.254.0 (/23)", 0], ["255.255.255.0 (/24)", 0]],
+  e: `<ol>
+<li>Al treilea octet merge de la 8 la 11 ⇒ 11 − 8 + 1 = 4 valori ⇒ blocul e 4.</li>
+<li>Octetul din mască = 256 − 4 = <b>252</b> ⇒ 255.255.252.0.</li>
+<li>252 = <span class="bits">1111 1100</span> ⇒ 8 + 8 + 6 = <b>/22</b>.</li>
+<li>Verificare prin numărul de adrese: 4 × 256 = 1024 = 2¹⁰ ⇒ 10 biți de host ⇒ 32 − 10 = 22.</li>
+</ol>` },
+
+{ id: "mask16", t: "mask",
+  q: `Împarți rețeaua <code>192.168.10.0/24</code> în <b>4</b> subrețele egale. Ce este corect?`,
+  o: [["Noile subrețele au prefixul /26", 1], ["Fiecare subrețea are 62 de host-uri utilizabile", 1], ["A treia subrețea începe la 192.168.10.128", 1], ["Noua mască este 255.255.255.224", 0]],
+  e: `<ol>
+<li>4 subrețele = 2² ⇒ împrumuți 2 biți: 24 + 2 = <b>/26</b>, adică 255.255.255.192.</li>
+<li>Biți de host: 32 − 26 = 6 ⇒ 2⁶ − 2 = <b>62</b>.</li>
+<li>Bloc = 256 − 192 = 64, deci subrețelele sunt:<pre class="calc">1) 192.168.10.0    – .63
+2) 192.168.10.64   – .127
+3) 192.168.10.128  – .191
+4) 192.168.10.192  – .255</pre></li>
+<li>255.255.255.224 e /27, adică 2³ = 8 subrețele, nu 4. ✗</li>
+</ol>` },
+
+{ id: "mask17", t: "mask",
+  q: `Câte subrețele <code>/28</code> încap într-o rețea <code>/24</code>?`,
+  o: [["16", 1], ["4", 0], ["14", 0], ["28", 0]],
+  e: `<ol>
+<li>Formula din curs (pag. 39): subrețele = 2<sup>nou − bază</sup> = 2<sup>28 − 24</sup> = 2⁴ = <b>16</b>.</li>
+<li>Verificare: /28 are blocul 256 − 240 = 16, iar 256 / 16 = 16 blocuri.</li>
+</ol>
+<p class="tip">Capcană: 14 = 2⁴ − 2 e numărul de host-uri dintr-o /28, nu numărul de subrețele.</p>` },
+
+{ id: "mask18", t: "mask",
+  q: `Masca <code>255.255.255.240</code> scrisă în notația CIDR este:`,
+  o: [["/28", 1], ["/20", 0], ["/4", 0], ["/30", 0]],
+  e: `<ol>
+<li>240 = 128 + 64 + 32 + 16 = <span class="bits">1111 0000</span> ⇒ 4 biți de 1.</li>
+<li>Total: 8 + 8 + 8 + 4 = <b>/28</b> (pag. 33).</li>
+</ol>
+<p class="tip">/20 ar fi 255.255.<b>240</b>.0, cu 240 pe al treilea octet. /30 e 255.255.255.252.</p>` },
+
+{ id: "mask19", t: "mask",
+  q: `În rețeaua <code>10.1.0.0/23</code>, care adrese pot fi asignate unor host-uri?`,
+  o: [["<code>10.1.0.255</code>", 1], ["<code>10.1.1.0</code>", 1], ["<code>10.1.1.255</code>", 0], ["<code>10.1.0.0</code>", 0], ["<code>10.1.2.1</code>", 0]],
+  e: `<ol>
+<li>/23 ⇒ 255.255.254.0. Bloc pe al treilea octet = 256 − 254 = 2 ⇒ rețeaua ține pe octetul 3 de la 0 la 1.</li>
+<li>Rețea 10.1.0.0, broadcast 10.1.1.255, host-uri de la 10.1.0.1 la 10.1.1.254 (2⁹ − 2 = 510).</li>
+<li>Biții de host sunt ultimii 9 (1 din octetul 3 și 8 din octetul 4):<pre class="calc">10.1.0.255 → 0 1111 1111   host valid
+10.1.1.0   → 1 0000 0000   host valid
+10.1.1.255 → 1 1111 1111   toți 1 = broadcast
+10.1.0.0   → 0 0000 0000   toți 0 = rețea</pre></li>
+<li>10.1.2.1 e deja în rețeaua următoare, 10.1.2.0/23.</li>
+</ol>
+<p class="tip">Capcană: o adresă care se termină în 255 sau 0 poate fi host valid când prefixul e mai mic de /24.</p>` },
+
+{ id: "mask20", t: "mask",
+  q: `Calculatoarele <code>192.168.1.130/25</code> și <code>192.168.1.120/25</code> pot comunica direct?`,
+  o: [["Nu, sunt în rețele diferite", 1], ["192.168.1.130 face parte din rețeaua 192.168.1.128/25", 1], ["Da, pentru că au primii trei octeți identici", 0], ["192.168.1.120 este adresa de broadcast a rețelei lui", 0]],
+  e: `<ol>
+<li>/25 ⇒ 255.255.255.128. Bloc = 128, deci există două rețele: .0 – .127 și .128 – .255.</li>
+<li>AND pe ultimul octet:<pre class="calc">  130 = 1000 0010        120 = 0111 1000
+& 128 = 1000 0000      & 128 = 1000 0000
+  ──────────────         ──────────────
+        1000 0000 = 128        0000 0000 = 0</pre></li>
+<li>Prefixele diferă (192.168.1.128 și 192.168.1.0) ⇒ <b>nu</b> comunică direct, au nevoie de router.</li>
+<li>Broadcast-ul rețelei 192.168.1.0/25 e .127, nu .120.</li>
+</ol>` },
+
+{ id: "mask21", t: "mask",
+  q: `Câte adrese IP <b>în total</b> (inclusiv adresa de rețea și broadcast-ul) are o rețea <code>/21</code>?`,
+  o: [["2048", 1], ["2046", 0], ["4096", 0], ["512", 0]],
+  e: `<ol>
+<li>Biți de host: 32 − 21 = 11.</li>
+<li>Adrese în total: 2¹¹ = <b>2048</b>.</li>
+<li>Utilizabile pentru host-uri ar fi 2048 − 2 = 2046, dar întrebarea cere totalul.</li>
+</ol>
+<p class="tip">Citește atent dacă se cer adrese „în total” sau host-uri „utilizabile”: diferența e exact −2.</p>` },
+
+{ id: "mask22", t: "mask",
+  q: `Pentru adresa <code>10.10.10.200/28</code>, ce este corect?`,
+  o: [["Adresa de rețea este 10.10.10.192", 1], ["Partea de host este 0.0.0.8", 1], ["Adresa de rețea este 10.10.10.200", 0], ["Partea de host este 0.0.0.15", 0]],
+  e: `<ol>
+<li>/28 ⇒ masca 255.255.255.240. Masca negată (biții inversați) e 0.0.0.15.</li>
+<li>Rețeaua = IP AND mască, partea de host = IP AND masca negată (pag. 31):<pre class="calc">  200 = 1100 1000        200 = 1100 1000
+& 240 = 1111 0000      &  15 = 0000 1111
+  ──────────────         ──────────────
+        1100 0000 = 192        0000 1000 = 8</pre></li>
+<li>Rețea <b>10.10.10.192</b>, partea de host <b>0.0.0.8</b>: adresa e a 8-a din blocul care începe la .192.</li>
+</ol>` },
+
+/* ───────────── ARP ───────────── */
+{ id: "arp1", t: "arp",
+  q: `Într-un pachet <b>ARP Request</b>, ce valori sunt corecte?`,
+  o: [["OpCode = 1", 1], ["MAC-ul destinație din cadrul Ethernet este FF:FF:FF:FF:FF:FF", 1], ["Câmpul Target MAC din pachetul ARP este 00:00:00:00:00:00", 1], ["OpCode = 2", 0]],
+  e: `<ul>
+<li>Request are OpCode = 1, Response are OpCode = 2 (pag. 50).</li>
+<li>Request-ul e transportat de un cadru Ethernet de broadcast ⇒ destinația Ethernet e FF:FF:FF:FF:FF:FF (pag. 51).</li>
+<li>În interiorul pachetului ARP, câmpul Destination/Target MAC se completează cu 00:00:00:00:00:00, adică „necunoscuta” (pag. 51).</li>
+</ul>
+<p class="tip">Capcana: FF:FF:FF:FF:FF:FF este în <b>cadrul Ethernet</b>, iar 00:00:00:00:00:00 este în <b>pachetul ARP</b>. Citește atent la care se referă întrebarea.</p>` },
+
+{ id: "arp2", t: "arp",
+  q: `Într-un pachet <b>ARP Response</b>, ce este corect?`,
+  o: [["Este trimis unicast, către MAC-ul celui care a întrebat", 1], ["Source MAC conține MAC-ul căutat (răspunsul)", 1], ["Este trimis pe broadcast către toată rețeaua", 0], ["Target MAC este 00:00:00:00:00:00", 0]],
+  e: `<ul>
+<li>Răspunsul e unicast, către MAC-ul celui care a trimis request-ul (pag. 52). ✓</li>
+<li>Source MAC = MAC-ul dispozitivului care răspunde, adică exact MAC-ul căutat. ✓</li>
+<li>Target MAC = MAC-ul celui care a întrebat, nu 00:00… (00:00… apare doar în Request). ✗</li>
+</ul>` },
+
+{ id: "arp3", t: "arp",
+  q: `<p>În terminal apare linia:</p><pre class="term">ARP, Request who-has 192.168.0.1 tell 192.168.0.20, length 28</pre><p style="margin-top:10px">Ce afirmații sunt corecte?</p>`,
+  o: [["192.168.0.20 vrea să afle MAC-ul lui 192.168.0.1", 1], ["Este un ARP Request, trimis pe broadcast", 1], ["192.168.0.1 este cel care întreabă", 0], ["Este un ARP Reply", 0]],
+  e: `<ol>
+<li>„who-has X tell Y” = „cine are IP-ul X? spune-i lui Y”. Deci Y (192.168.0.20) întreabă, iar X (192.168.0.1) e căutat.</li>
+<li>Cuvântul <code>Request</code> și forma „who-has” arată un ARP Request (OpCode 1), trimis pe broadcast.</li>
+</ol>
+<p class="tip">În Wireshark aceeași linie apare ca „Who has 192.168.0.1? Tell 192.168.0.20”.</p>` },
+
+{ id: "arp4", t: "arp",
+  q: `<p>În terminal apare linia:</p><pre class="term">ARP, Reply 192.168.0.1 is-at de:92:e9:46:fe:39, length 28</pre><p style="margin-top:10px">Ce afirmații sunt corecte?</p>`,
+  o: [["Este un ARP Reply (OpCode 2)", 1], ["Dispozitivul 192.168.0.1 are MAC-ul de:92:e9:46:fe:39", 1], ["Este greșit, pentru că de:92:… este o adresă multicast", 0], ["Este un ARP Request", 0]],
+  e: `<ol>
+<li>„X is-at M” = „IP-ul X se află la MAC-ul M” ⇒ este un Reply.</li>
+<li>Verifici MAC-ul din răspuns: primul byte <code>de</code>, a doua cifră <code>e</code> = <span class="bits">11<i class="b1">1</i><i class="b0">0</i></span>. b0 = 0 ⇒ unicast, deci poate fi MAC-ul unui dispozitiv. Pachetul e corect.</li>
+<li>b1 = 1 înseamnă doar că adresa e administrată local. Nu face pachetul greșit.</li>
+</ol>` },
+
+{ id: "arp5", t: "arp",
+  q: `<p>În terminal apare linia:</p><pre class="term">ARP, Reply 192.168.0.5 is-at ff:ff:ff:ff:ff:ff, length 28</pre><p style="margin-top:10px">Cum evaluezi pachetul?</p>`,
+  o: [["Este un Reply", 1], ["Este incorect: niciun dispozitiv nu poate avea MAC-ul de broadcast", 1], ["Este corect: 192.168.0.5 răspunde tuturor", 0], ["Este un Request", 0]],
+  e: `<ol>
+<li>„is-at” ⇒ Reply.</li>
+<li>Un Reply trebuie să conțină MAC-ul real (unicast) al dispozitivului care are IP-ul căutat. ff:ff:ff:ff:ff:ff e adresa de broadcast, nu a unui dispozitiv ⇒ <b>incorect</b>.</li>
+</ol>` },
+
+{ id: "arp6", t: "arp",
+  q: `<p>Ai capturat pachetul:</p><pre class="term"><span class="d">Ethernet</span>  dst: ff:ff:ff:ff:ff:ff   src: 3c:2a:f4:db:ad:db
+<span class="d">ARP</span>       opcode: 1 (request)
+<span class="d">Sender</span>    MAC: 3c:2a:f4:db:ad:db   IP: 192.168.0.50
+<span class="d">Target</span>    MAC: 00:00:00:00:00:00   IP: 192.168.0.50</pre><p style="margin-top:10px">Ce afirmații sunt corecte?</p>`,
+  o: [["Este un ARP Request", 1], ["Este un Gratuitous ARP (GARP): dispozitivul își anunță singur MAC-ul", 1], ["Este greșit, pentru că IP-ul sursă și IP-ul țintă sunt identice", 0], ["Este un ARP Reply", 0]],
+  e: `<ol>
+<li>OpCode 1, destinație Ethernet FF:FF…, Target MAC 00:00… ⇒ Request completat corect.</li>
+<li>Sender IP = Target IP = 192.168.0.50. După curs (pag. 53), așa recunoști un <b>GARP</b>: dispozitivul își anunță adresa MAC fără să fie întrebat.</li>
+<li>Nu e o greșeală. E un tip special de request, iar tabelele ARP se actualizează la primirea lui.</li>
+</ol>` },
+
+{ id: "arp7", t: "arp",
+  q: `<p>Ai capturat pachetul:</p><pre class="term"><span class="d">Ethernet</span>  dst: ff:ff:ff:ff:ff:ff   src: 01:00:5e:00:00:16
+<span class="d">ARP</span>       opcode: 1 (request)
+<span class="d">Sender</span>    MAC: 01:00:5e:00:00:16   IP: 192.168.0.30
+<span class="d">Target</span>    MAC: 00:00:00:00:00:00   IP: 192.168.0.1</pre><p style="margin-top:10px">Cum evaluezi pachetul?</p>`,
+  o: [["Este un ARP Request", 1], ["Este incorect: MAC-ul sursă e multicast, deci nu poate aparține unui dispozitiv", 1], ["Este corect, toate câmpurile sunt completate ca în curs", 0], ["Este un ARP Reply", 0]],
+  e: `<ol>
+<li>OpCode 1 ⇒ Request. Destinația FF:FF… și Target MAC 00:00… sunt puse corect.</li>
+<li>Verifici MAC-ul sursă: primul byte <code>01</code> = <span class="bits">0000 00<i class="b1">0</i><i class="b0">1</i></span>. b0 = 1 ⇒ <b>multicast</b>.</li>
+<li>Un MAC multicast reprezintă un grup, nu un dispozitiv, deci nu poate fi adresa celui care trimite ⇒ pachetul e <b>incorect</b>.</li>
+</ol>` },
+
+{ id: "arp8", t: "arp",
+  q: `<p>Ai capturat pachetul:</p><pre class="term"><span class="d">Ethernet</span>  dst: 00:05:cd:35:99:f3   src: 1c:87:2c:41:c8:37
+<span class="d">ARP</span>       opcode: 2 (reply)
+<span class="d">Sender</span>    MAC: 1c:87:2c:41:c8:37   IP: 192.168.0.21
+<span class="d">Target</span>    MAC: 00:05:cd:35:99:f3   IP: 192.168.0.53</pre><p style="margin-top:10px">Ce afirmații sunt corecte?</p>`,
+  o: [["Este un Reply completat corect", 1], ["Răspunde la întrebarea „cine are 192.168.0.21?” pusă de 192.168.0.53", 1], ["Este greșit, pentru că destinația Ethernet nu e FF:FF:FF:FF:FF:FF", 0], ["Target MAC ar trebui să fie 00:00:00:00:00:00", 0]],
+  e: `<ol>
+<li>OpCode 2 ⇒ Reply. Reply-ul e unicast, deci destinația Ethernet e chiar MAC-ul celui care a întrebat: 00:05:cd:35:99:f3 ✓.</li>
+<li>Sender = cel care răspunde: 192.168.0.21, cu MAC-ul 1c:87:… (unicast, primul byte 1c ⇒ c = 1100 ⇒ b0 = 0) ✓.</li>
+<li>Target = cel care a întrebat: 192.168.0.53, cu MAC-ul lui, nu 00:00… ✓ (pag. 52).</li>
+</ol>` },
+
+{ id: "arp9", t: "arp",
+  q: `<p>Comanda <code>arp -an</code> afișează:</p><pre class="term">? (192.168.0.222) at &lt;incomplete&gt; on eno1</pre><p style="margin-top:10px">Ce înseamnă?</p>`,
+  o: [["S-a cerut comunicarea cu 192.168.0.222, dar MAC-ul nu a putut fi aflat", 1], ["192.168.0.222 are MAC-ul de broadcast", 0], ["Intrarea a fost adăugată manual cu arp -s", 0], ["Adresa 192.168.0.222 nu este validă", 0]],
+  e: `<p>Pag. 54: tag-ul <code>&lt;incomplete&gt;</code> apare când sistemul a cerut comunicarea cu un IP (a trimis ARP Request), dar nu a venit niciun răspuns, deci MAC-ul nu a fost descoperit.</p>` },
+
+{ id: "arp10", t: "arp",
+  q: `Ce comenzi și efecte sunt asociate corect, după curs?`,
+  o: [["<code>arp -an</code> afișează tabela ARP", 1], ["<code>arping</code> trimite cereri ARP și măsoară timpul de răspuns", 1], ["<code>arp -d 192.168.4.123</code> șterge o intrare din tabelă", 1], ["<code>arping</code> folosește protocolul ICMP, ca ping", 0]],
+  e: `<ul>
+<li><code>arp -an</code>: vizualizarea tabelei ARP. <code>arp -s</code>: adăugare manuală. <code>arp -d</code>: ștergere (pag. 54).</li>
+<li><code>arping</code> seamănă cu ping, dar trimite cereri ARP, <b>nu</b> ICMP.</li>
+</ul>` },
+
+{ id: "arp11", t: "arp",
+  q: `Ce afirmații despre ARP sunt corecte, după curs?`,
+  o: [["ARP Proxy: un router răspunde cu propriul MAC pentru IP-uri din altă rețea", 1], ["ARP Spoofing: alt dispozitiv răspunde mai repede decât cel real, ca să-l înlocuiască", 1], ["Tabela ARP se actualizează și la primirea unui GARP", 1], ["Intrările din tabela ARP nu expiră niciodată", 0]],
+  e: `<ul>
+<li>ARP Proxy și ARP Spoofing: definițiile de la pag. 53–54. ✓</li>
+<li>Tabela ARP se actualizează și la primirea unui GARP (pag. 53). ✓</li>
+<li>O intrare se invalidează la expirarea unui timeout sau când conexiunea cu perechea IP–MAC nu mai merge. ✗</li>
+</ul>` },
+
+{ id: "arp12", t: "arp",
+  q: `Care este scopul protocolului ARP?`,
+  o: [["Află adresa MAC a unui dispozitiv căruia îi știi adresa IP", 1], ["Află adresa IP a unui dispozitiv căruia îi știi adresa MAC", 0], ["Asignează automat adrese IP", 0], ["Alege ruta pachetelor între rețele", 0]],
+  e: `<ul>
+<li>Pag. 50: ARP descoperă adresele MAC din rețea, pornind de la adresa IP. ✓</li>
+<li>Direcția inversă, de la MAC la IP, nu e ARP. ✗</li>
+<li>Asignarea automată de IP-uri o face DHCP. Ruta o alege tabela de rutare, pe baza căreia lucrează router-ul. ✗</li>
+</ul>` },
+
+{ id: "arp13", t: "arp",
+  q: `De ce are nevoie calculatorul C1 de MAC-ul lui C2 ca să-i trimită un pachet IP, în aceeași rețea?`,
+  o: [["Pachetele IP sunt transportate în cadre Ethernet, unde adresarea se face după MAC", 1], ["Switch-ul lucrează la nivelul 2 și trimite cadrul după MAC-ul destinație", 1], ["Adresa IP a lui C2 nu e unică", 0], ["Router-ul cere MAC-ul pentru NAT", 0]],
+  e: `<ol>
+<li>Nivelul IP (3) nu poate trimite singur: trece prin nivelul de dedesubt, data link / network access (pag. 50).</li>
+<li>Acolo pachetul IP e pus într-un cadru Ethernet, care are nevoie de un <b>MAC destinație</b>.</li>
+<li>Switch-ul (nivelul 2, pag. 47) citește MAC-ul destinație și trimite cadrul doar pe portul unde e acel dispozitiv.</li>
+<li>ARP rezolvă exact această problemă: află MAC-ul lui C2 pornind de la IP-ul lui.</li>
+</ol>` },
+
+{ id: "arp14", t: "arp",
+  q: `Ce este un <b>ARP Probe</b>?`,
+  o: [["Un ARP Request trimis pe broadcast înainte ca dispozitivul să-și seteze IP-ul", 1], ["Dacă vine un răspuns, IP-ul e deja folosit în rețea", 1], ["Un Reply trimis neîntrebat, prin care un dispozitiv își anunță MAC-ul", 0], ["Un atac prin care un dispozitiv îl înlocuiește pe altul", 0]],
+  e: `<ul>
+<li>Pag. 53: ARP Probe e un Request pe broadcast, trimis <b>înainte</b> de setarea IP-ului, ca să verifice dacă adresa e deja folosită. Dacă vine răspuns, adresa e ocupată și dispozitivul poate renunța la ea. ✓</li>
+<li>Anunțul neîntrebat e GARP, și acela e tot un Request, nu un Reply. ✗</li>
+<li>Atacul e ARP Spoofing (pag. 54). ✗</li>
+</ul>` },
+
+{ id: "arp15", t: "arp",
+  q: `Despre <b>GARP</b> (Gratuitous ARP, ARP Announcement), ce este corect?`,
+  o: [["Dispozitivul își anunță MAC-ul fără să fie întrebat", 1], ["Este un ARP Request trimis pe broadcast", 1], ["Sender IP și Target IP sunt identice", 1], ["Este un Reply trimis unicast către router", 0]],
+  e: `<ul>
+<li>Pag. 53: GARP e procedura prin care un dispozitiv își anunță adresa MAC neîntrebat, folosind un ARP Request pe broadcast. ✓</li>
+<li>Îl recunoști pentru că Sender IP = Target IP = IP-ul dispozitivului care îl trimite. ✓</li>
+<li>Toți cei din rețea primesc anunțul și își actualizează tabelele ARP. Nu e un Reply unicast. ✗</li>
+</ul>` },
+
+{ id: "arp16", t: "arp",
+  q: `Când se invalidează o intrare din tabela ARP (ARP cache)?`,
+  o: [["La expirarea unui timeout", 1], ["Când nu se mai pot realiza conexiuni folosind perechea IP–MAC din tabelă", 1], ["La fiecare pachet trimis către acel IP", 0], ["Niciodată, intrările rămân permanent", 0]],
+  e: `<ul>
+<li>Pag. 53: cache-ul ține perechi IP–MAC ca să reducă numărul de cereri ARP.</li>
+<li>O intrare se invalidează la expirarea unui timeout sau când perechea IP–MAC nu mai funcționează. Apoi se reia procesul ARP pentru acel IP. ✓</li>
+<li>Dacă s-ar invalida la fiecare pachet, cache-ul n-ar mai avea rost. ✗</li>
+<li>Rămân permanent doar intrările adăugate manual cu <code>arp -s</code>. În general intrările expiră. ✗</li>
+</ul>` },
+
+{ id: "arp17", t: "arp",
+  q: `Cum se deosebesc pachetele ARP, după curs (pag. 50)?`,
+  o: [["Request are OpCode 1", 1], ["Response are OpCode 2", 1], ["GARP are un OpCode propriu, 3", 0], ["ARP Probe are OpCode 0", 0]],
+  e: `<ul>
+<li>Cursul definește doar 2 tipuri de pachete: Request (OpCode 1) și Response (OpCode 2). ✓</li>
+<li>GARP și ARP Probe sunt tot Request-uri, cu OpCode 1. Le recunoști după conținut: la GARP, Sender IP = Target IP; Probe-ul e trimis înainte ca dispozitivul să-și seteze IP-ul. ✗</li>
+</ul>` },
+
+{ id: "arp18", t: "arp",
+  q: `Până unde ajunge un ARP Request?`,
+  o: [["La toate dispozitivele conectate direct în aceeași rețea", 1], ["Nu trece de router", 1], ["Doar la dispozitivul căutat", 0], ["În tot Internetul", 0]],
+  e: `<ol>
+<li>Request-ul e trimis cu destinația FF:FF:FF:FF:FF:FF (pag. 51).</li>
+<li>Broadcast-ul MAC ajunge la toate dispozitivele conectate direct la rețea (pag. 25). Fiecare citește Target IP și răspunde doar cel care are acel IP. ✓</li>
+<li>Router-ul nu dă mai departe broadcast-ul de nivel 2, deci cererea rămâne în rețeaua locală. Tocmai de aceea există ARP Proxy. ✓</li>
+<li>Doar Reply-ul merge la un singur dispozitiv (unicast). ✗</li>
+</ol>` },
+
+{ id: "arp19", t: "arp",
+  q: `Vrei să adaugi manual în tabela ARP perechea <code>192.168.4.123</code> – <code>1C:00:34:22:11:AA</code>, pe interfața <code>eno1</code>. Ce comandă folosești?`,
+  o: [["<code>arp -i eno1 -s 192.168.4.123 1C:00:34:22:11:AA</code>", 1], ["<code>arp -d 192.168.4.123</code>", 0], ["<code>arping 192.168.4.123</code>", 0], ["<code>arp -an</code>", 0]],
+  e: `<ul>
+<li>Pag. 54: <code>-s</code> adaugă (set) o pereche IP–MAC, iar <code>-i eno1</code> alege interfața. ✓</li>
+<li><code>arp -d</code> șterge o intrare. <code>arping</code> trimite cereri ARP. <code>arp -an</code> afișează tabela. ✗</li>
+</ul>
+<p class="tip">Ca să ții minte: s = set, d = delete, a = all (toată tabela), n = numeric (afișează IP-uri, fără nume).</p>` },
+
+{ id: "arp20", t: "arp",
+  q: `Vrei să verifici dacă <code>192.168.0.50</code>, din rețeaua ta, răspunde. Dispozitivul blochează ICMP, deci <code>ping</code> nu primește răspuns. Ce poți folosi?`,
+  o: [["<code>arping 192.168.0.50</code>", 1], ["<code>ping 192.168.0.50</code>, încă o dată", 0], ["<code>arp -d 192.168.0.50</code>", 0], ["<code>route -n</code>", 0]],
+  e: `<ul>
+<li>Pag. 54: <code>arping</code> trimite cereri ARP către un IP și măsoară timpul de răspuns. Seamănă cu ping, dar nu folosește ICMP. ✓</li>
+<li>Un dispozitiv din aceeași rețea trebuie să răspundă la ARP ca să poată comunica, așa că răspunde chiar dacă blochează ping-ul.</li>
+<li><code>arp -d</code> doar șterge intrarea din tabelă, iar <code>route -n</code> afișează rutele. ✗</li>
+</ul>` },
+
+/* ───────────── ARP Proxy ───────────── */
+{ id: "proxy1", t: "proxy",
+  q: `${NET}<p>Pe PC1 rulezi <code>ping 10.0.2.20</code> și captezi traficul ARP:</p><pre class="term"><span class="d">pc1$</span> sudo tcpdump -n -e -t -i eth0 arp
+08:00:27:aa:bb:cc &gt; ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 42: Request who-has 10.0.2.20 tell 10.0.1.10, length 28
+00:1a:2b:3c:4d:01 &gt; 08:00:27:aa:bb:cc, ethertype ARP (0x0806), length 42: Reply 10.0.2.20 is-at 00:1a:2b:3c:4d:01, length 28</pre><p>Ce afirmații sunt corecte?</p>`,
+  o: [["R face ARP Proxy: răspunde cu MAC-ul lui pentru 10.0.2.20", 1], ["PC1 întreabă direct de 10.0.2.20 pentru că, din cauza măștii /16, crede că PC2 e în rețeaua lui", 1], ["MAC-ul real al lui PC2 este 00:1a:2b:3c:4d:01", 0], ["Reply-ul este trimis pe broadcast", 0], ["Este un atac de tip ARP Spoofing", 0]],
+  e: `<p><b>Cum citești o linie <code>tcpdump -e</code>:</b> la început e cadrul Ethernet, <code>MAC sursă &gt; MAC destinație</code>, apoi conținutul ARP.</p>
+<ol>
+<li><b>Linia 1.</b> Sursa e <code>08:00:27:aa:bb:cc</code> (PC1), destinația e <code>ff:ff:ff:ff:ff:ff</code> (broadcast). „Request who-has 10.0.2.20 tell 10.0.1.10” înseamnă că PC1 întreabă cine are 10.0.2.20.</li>
+<li><b>De ce întreabă direct de PC2?</b> PC1 compară prefixele folosind masca lui, /16 = 255.255.0.0:<pre class="calc">10.0.1.10 AND 255.255.0.0 = 10.0.0.0   (PC1)
+10.0.2.20 AND 255.255.0.0 = 10.0.0.0   (PC2)</pre>Prefixele sunt egale, deci PC1 crede că PC2 e în rețeaua lui. Nu mai folosește gateway-ul și cere direct MAC-ul lui 10.0.2.20.</li>
+<li><b>Linia 2.</b> Sursa e <code>00:1a:2b:3c:4d:01</code>. Din tabel, acesta e MAC-ul plăcii eth0 a routerului R, nu al lui PC2. Răspunsul „10.0.2.20 is-at 00:1a:2b:3c:4d:01” e dat de R în locul lui PC2 ⇒ <b>ARP Proxy</b> (pag. 53).</li>
+<li>Reply-ul are destinația <code>08:00:27:aa:bb:cc</code>, adică merge unicast, direct la PC1.</li>
+<li>Nu e spoofing. R e routerul legitim al rețelei, iar PC2 nici n-ar fi putut răspunde: broadcast-ul nu trece de router. R ține evidența IP-urilor pentru care răspunde și trimite mai departe, spre PC2, pachetele primite de la PC1.</li>
+</ol>` },
+
+{ id: "proxy2", t: "proxy",
+  q: `${NET}<p>După ce PC1 a comunicat cu mai multe adrese, tabela lui ARP arată așa:</p><pre class="term"><span class="d">pc1$</span> arp -an
+? (10.0.1.1) at 00:1a:2b:3c:4d:01 [ether] on eth0
+? (10.0.2.20) at 00:1a:2b:3c:4d:01 [ether] on eth0
+? (10.0.3.7) at 00:1a:2b:3c:4d:01 [ether] on eth0
+? (10.0.1.25) at 3c:2a:f4:db:ad:db [ether] on eth0</pre><p>Ce afirmații sunt corecte?</p>`,
+  o: [["10.0.2.20 și 10.0.3.7 au MAC-ul routerului, pentru că R a răspuns pentru ele prin ARP Proxy", 1], ["Cadrele trimise de PC1 către 10.0.3.7 ajung fizic la router", 1], ["10.0.1.25 este în spatele routerului, în altă rețea", 0], ["Tabela e greșită: două IP-uri nu pot avea același MAC", 0]],
+  e: `<ol>
+<li>Cauți MAC-urile care se repetă. <code>00:1a:2b:3c:4d:01</code> apare la trei IP-uri. Prima linie arată că e MAC-ul lui 10.0.1.1, adică al routerului R.</li>
+<li>Rețeaua reală a lui PC1 e 10.0.1.0/24. Verifici cu masca corectă, /24:<pre class="calc">10.0.2.20 AND 255.255.255.0 = 10.0.2.0  ≠ 10.0.1.0
+10.0.3.7  AND 255.255.255.0 = 10.0.3.0  ≠ 10.0.1.0
+10.0.1.25 AND 255.255.255.0 = 10.0.1.0  = 10.0.1.0</pre>10.0.2.20 și 10.0.3.7 sunt în alte rețele, dar au MAC-ul routerului ⇒ R a răspuns în locul lor ⇒ <b>ARP Proxy</b>.</li>
+<li>Orice cadru pentru 10.0.3.7 pleacă spre MAC-ul <code>00:1a:2b:3c:4d:01</code>, deci ajunge la R, care îl rutează mai departe.</li>
+<li>10.0.1.25 are MAC-ul lui (<code>3c:2a:f4:db:ad:db</code>) și e în 10.0.1.0/24 ⇒ e chiar în rețeaua lui PC1 și a răspuns singur.</li>
+<li>La ARP Proxy e normal ca mai multe IP-uri să aibă același MAC: routerul are o singură placă spre PC1 și răspunde pentru toate.</li>
+</ol>
+<p class="tip">Proxy: IP-uri din <b>alte rețele</b> au MAC-ul <b>routerului legitim</b>. Dacă IP-ul gateway-ului apare cu un MAC care nu e al routerului, gândește-te la ARP Spoofing.</p>` },
+
+{ id: "proxy3", t: "proxy",
+  q: `${NET}<p>În Wireshark, pe PC1, deschizi pachetul de răspuns:</p><pre class="term">Ethernet II, Src: 00:1a:2b:3c:4d:01, Dst: 08:00:27:aa:bb:cc
+Address Resolution Protocol (reply)
+    Hardware type: Ethernet (1)
+    Protocol type: IPv4 (0x0800)
+    Opcode: reply (2)
+    Sender MAC address: 00:1a:2b:3c:4d:01
+    Sender IP address: 10.0.2.20
+    Target MAC address: 08:00:27:aa:bb:cc
+    Target IP address: 10.0.1.10</pre><p>Ce afirmații sunt corecte?</p>`,
+  o: [["Ca format, este un ARP Reply corect: OpCode 2, unicast, iar Target este cel care a întrebat", 1], ["Sender MAC este MAC-ul routerului, nu al lui PC2, deci e un răspuns de ARP Proxy", 1], ["Sender IP ar trebui să fie 10.0.1.1, IP-ul routerului", 0], ["Target MAC ar trebui să fie 00:00:00:00:00:00", 0]],
+  e: `<ol>
+<li><b>Formatul.</b> Opcode reply (2) ⇒ Reply. Dst Ethernet = <code>08:00:27:aa:bb:cc</code> (PC1) ⇒ unicast. Target MAC și Target IP sunt ale lui PC1, cel care a întrebat. Toate se potrivesc cu pag. 52.</li>
+<li><b>Sender IP</b> = 10.0.2.20, adică IP-ul căutat în request. La ARP Proxy, routerul lasă IP-ul căutat și pune doar MAC-ul lui. Cu 10.0.1.1 în loc, PC1 n-ar primi răspuns la întrebarea lui.</li>
+<li><b>Sender MAC</b> = <code>00:1a:2b:3c:4d:01</code> = R, placa eth0 (din tabel). MAC-ul real al lui PC2 e <code>3c:7c:3f:4e:df:89</code> ⇒ altcineva răspunde în locul lui PC2, adică R ⇒ <b>ARP Proxy</b>.</li>
+<li><code>00:00:00:00:00:00</code> apare ca Target MAC doar în Request, unde reprezintă necunoscuta.</li>
+</ol>
+<p class="tip">Regula rapidă: la ARP Proxy, IP-ul din răspuns e al destinației din altă rețea, dar MAC-ul e al routerului.</p>` },
+
+{ id: "proxy4", t: "proxy",
+  q: `${NET}<p>Pe R se dezactivează ARP Proxy. PC1, tot cu masca /16, încearcă din nou:</p><pre class="term"><span class="d">pc1$</span> ping -c 2 10.0.2.20
+PING 10.0.2.20 (10.0.2.20) 56(84) bytes of data.
+From 10.0.1.10 icmp_seq=1 Destination Host Unreachable
+From 10.0.1.10 icmp_seq=2 Destination Host Unreachable
+<span class="d">pc1$</span> arp -an
+? (10.0.1.1) at 00:1a:2b:3c:4d:01 [ether] on eth0
+? (10.0.2.20) at &lt;incomplete&gt; on eth0</pre><p>Ce afirmații sunt corecte?</p>`,
+  o: [["PC1 a trimis ARP Request pentru 10.0.2.20, dar nu i-a răspuns nimeni", 1], ["Broadcast-ul ARP nu trece de router, deci PC2 nu primește cererea", 1], ["Problema dispare și dacă PC1 primește masca corectă, /24", 1], ["PC2 a răspuns, dar cu un MAC greșit", 0], ["<code>&lt;incomplete&gt;</code> înseamnă că intrarea a fost ștearsă cu <code>arp -d</code>", 0]],
+  e: `<ol>
+<li><code>&lt;incomplete&gt;</code> (pag. 54): s-a cerut MAC-ul pentru 10.0.2.20, dar nu a venit niciun răspuns.</li>
+<li><b>De ce?</b> Cu masca /16, PC1 calculează 10.0.0.0 la ambele adrese, crede că PC2 e local și trimite ARP Request pe broadcast. Broadcast-ul rămâne în rețeaua lui PC1, pentru că routerul nu îl trimite mai departe. PC2 nu îl vede, iar R, fără ARP Proxy, nu mai răspunde în locul lui.</li>
+<li>„Destination Host Unreachable” vine chiar de la PC1 (<code>From 10.0.1.10</code>): fără MAC-ul destinației nu poate construi cadrul Ethernet.</li>
+<li><b>Cu masca /24:</b><pre class="calc">10.0.1.10 AND 255.255.255.0 = 10.0.1.0
+10.0.2.20 AND 255.255.255.0 = 10.0.2.0   ⇒ altă rețea</pre>PC1 trimite atunci prin gateway-ul 10.0.1.1, al cărui MAC îl află normal prin ARP. ARP Proxy nu mai e necesar.</li>
+</ol>` },
+
+{ id: "proxy5", t: "proxy",
+  q: `<p>Aceeași rețea (PC1 10.0.1.10, routerul R 10.0.1.1 cu MAC-ul <code>00:1a:2b:3c:4d:01</code>, PC2 10.0.2.20), dar acum PC1 are masca corectă:</p><pre class="term"><span class="d">pc1$</span> ip -4 addr show eth0
+2: eth0: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 state UP
+    inet 10.0.1.10/24 brd 10.0.1.255 scope global eth0
+<span class="d">pc1$</span> ip route show
+default via 10.0.1.1 dev eth0
+10.0.1.0/24 dev eth0 proto kernel scope link src 10.0.1.10
+<span class="d">pc1$</span> ping -c 1 10.0.2.20</pre><p>Tabela ARP a lui PC1 e goală. Ce este corect?</p>`,
+  o: [["PC1 trimite <code>Request who-has 10.0.1.1 tell 10.0.1.10</code>", 1], ["PC1 trimite <code>Request who-has 10.0.2.20 tell 10.0.1.10</code>", 0], ["Pachetul ping pleacă cu IP-ul destinație 10.0.2.20, dar cu MAC-ul destinație al routerului", 1], ["Fără ARP Proxy pe R, ping-ul nu poate funcționa", 0]],
+  e: `<ol>
+<li>PC1 compară prefixele cu masca lui, /24 = 255.255.255.0:<pre class="calc">10.0.1.10 AND 255.255.255.0 = 10.0.1.0   (PC1)
+10.0.2.20 AND 255.255.255.0 = 10.0.2.0   (PC2)</pre></li>
+<li>Prefixele diferă ⇒ PC2 e în altă rețea. Nicio rută nu se potrivește în afară de cea implicită: <code>default via 10.0.1.1</code> (pag. 62).</li>
+<li>Pachetul trebuie dat gateway-ului, deci PC1 are nevoie de MAC-ul lui 10.0.1.1 ⇒ trimite ARP Request pentru <b>10.0.1.1</b>, nu pentru 10.0.2.20.</li>
+<li>Cadrul Ethernet pleacă spre MAC-ul routerului (<code>00:1a:2b:3c:4d:01</code>), dar pachetul IP din el păstrează destinația 10.0.2.20. MAC-urile se schimbă la fiecare router, IP-ul destinație rămâne același.</li>
+<li>Aici nu e nevoie de ARP Proxy. El ajută doar când un host crede, greșit, că destinația e în rețeaua lui, de exemplu din cauza unei măști prea mari.</li>
+</ol>` },
+
+{ id: "proxy6", t: "proxy",
+  q: `Despre ARP Proxy, ce este corect, după curs (pag. 53)?`,
+  o: [["Un router răspunde la ARP Request pentru IP-uri care nu sunt în aceeași rețea cu cel care întreabă", 1], ["Router-ul răspunde cu propriul MAC", 1], ["Router-ul ține o tabelă internă cu IP-urile din afara rețelei pentru care răspunde", 1], ["Router-ul răspunde cu MAC-ul real al dispozitivului din cealaltă rețea", 0], ["Este un atac prin care alt dispozitiv îl înlocuiește pe cel real", 0]],
+  e: `<ul>
+<li>Pag. 53: un router răspunde la ARP Request pentru IP-uri din afara rețelei celui care întreabă, cu <b>propriul</b> MAC, și ține o tabelă internă cu IP-urile pentru care face această „impersonare”. ✓</li>
+<li>Nu dă MAC-ul real al destinației: acela nu are sens în rețeaua lui PC1, pentru că cadrele trebuie să ajungă la router. ✗</li>
+<li>Atacul în care alt dispozitiv răspunde mai repede ca să-l înlocuiască pe cel real se numește <b>ARP Spoofing</b> (pag. 54). ✗</li>
+</ul>` },
+
+{ id: "proxy7", t: "proxy",
+  q: `<p>PC1 are adresa 10.0.1.10/24, iar gateway-ul lui, 10.0.1.1, are MAC-ul <code>00:1a:2b:3c:4d:01</code>. Pe PC1 captezi:</p><pre class="term"><span class="d">pc1$</span> sudo tcpdump -n -e -t -i eth0 arp
+08:00:27:aa:bb:cc &gt; ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 42: Request who-has 10.0.1.1 tell 10.0.1.10, length 28
+66:ad:ea:7c:82:56 &gt; 08:00:27:aa:bb:cc, ethertype ARP (0x0806), length 42: Reply 10.0.1.1 is-at 66:ad:ea:7c:82:56, length 28
+00:1a:2b:3c:4d:01 &gt; 08:00:27:aa:bb:cc, ethertype ARP (0x0806), length 42: Reply 10.0.1.1 is-at 00:1a:2b:3c:4d:01, length 28</pre><p>Ce este corect?</p>`,
+  o: [["E un posibil ARP Spoofing: alt dispozitiv a răspuns primul pentru IP-ul gateway-ului", 1], ["PC1 riscă să trimită traficul spre gateway către 66:ad:ea:7c:82:56", 1], ["E ARP Proxy, pentru că răspund două dispozitive pentru același IP", 0], ["E un Gratuitous ARP", 0]],
+  e: `<ol>
+<li>Linia 1: PC1 întreabă cine are 10.0.1.1, adică gateway-ul lui.</li>
+<li>Vin <b>două</b> Reply-uri pentru același IP, cu MAC-uri diferite. Primul vine de la <code>66:ad:ea:7c:82:56</code>, care nu e routerul. Al doilea, de la routerul real.</li>
+<li>Pag. 54: ARP Spoofing înseamnă că alt dispozitiv răspunde mai repede decât cel real, ca să-l înlocuiască. Exact asta se vede. Dacă PC1 păstrează primul răspuns, traficul spre gateway ajunge la atacator.</li>
+<li>Nu e Proxy. La ARP Proxy răspunde routerul legitim, cu MAC-ul lui, pentru IP-uri din <b>altă</b> rețea. Aici 10.0.1.1 e chiar în rețeaua lui PC1 și răspunde un dispozitiv străin.</li>
+<li>Nu e GARP. GARP e un Request trimis neîntrebat, cu Sender IP = Target IP. Aici sunt Reply-uri la o întrebare.</li>
+</ol>
+<p class="tip">Bonus: <code>66:…</code> are a doua cifră 6 = <span class="bits">01<i class="b1">1</i><i class="b0">0</i></span> ⇒ unicast administrat local, adică un MAC setat din software.</p>` },
+
+/* ───────────── DHCP ───────────── */
+{ id: "dhcp1", t: "dhcp",
+  q: `Ce mesaje DHCP trimite <b>clientul</b>?`,
+  o: [["DHCPDISCOVER", 1], ["DHCPOFFER", 0], ["DHCPREQUEST", 1], ["DHCPACK", 0], ["DHCPRELEASE", 1]],
+  e: `<div class="tbl"><table><thead><tr><th>Trimite clientul</th><th>Trimite serverul</th></tr></thead><tbody>
+<tr><td>DISCOVER, REQUEST, RELEASE, INFORM, DECLINE</td><td>OFFER, ACK, NACK</td></tr></tbody></table></div>
+<p>Comunicarea o inițiază mereu clientul (pag. 56–57).</p>` },
+
+{ id: "dhcp2", t: "dhcp",
+  q: `Despre <b>DHCPDISCOVER</b>, ce este corect?`,
+  o: [["Este broadcast la nivel IP (255.255.255.255)", 1], ["Este broadcast la nivel MAC (FF:FF:FF:FF:FF:FF)", 1], ["Merge pe UDP, către portul 67 al serverului", 1], ["Merge pe TCP, către portul 68", 0]],
+  e: `<p>Pag. 57: clientul încă nu are IP și nu știe adresa serverului, deci trimite broadcast și la nivel IP, și la nivel MAC. DHCP merge pe <b>UDP</b>: serverul ascultă pe 67, clientul pe 68.</p>` },
+
+{ id: "dhcp3", t: "dhcp",
+  q: `Care este ordinea corectă a mesajelor la obținerea unei adrese prin DHCP?`,
+  o: [["Discover → Offer → Request → ACK", 1], ["Request → Offer → Discover → ACK", 0], ["Discover → Request → Offer → ACK", 0], ["Offer → Discover → ACK → Request", 0]],
+  e: `<p><b>D-O-R-A</b>: clientul caută (Discover), serverul oferă (Offer), clientul acceptă (Request), serverul confirmă (ACK). Vezi diagrama de la pag. 58.</p>` },
+
+{ id: "dhcp4", t: "dhcp",
+  q: `Clientul observă că adresa IP oferită e deja folosită în rețea. Ce trimite?`,
+  o: [["DHCPDECLINE", 1], ["DHCPRELEASE", 0], ["DHCPNACK", 0], ["DHCPINFORM", 0]],
+  e: `<ul>
+<li>DECLINE: clientul refuză oferta pentru că IP-ul e deja folosit. ✓</li>
+<li>RELEASE: clientul eliberează un IP pe care l-a avut. NACK îl trimite <b>serverul</b>. INFORM cere setări suplimentare (pag. 57).</li>
+</ul>` },
+
+{ id: "dhcp5", t: "dhcp",
+  q: `Ce afirmații despre DHCP sunt corecte?`,
+  o: [["Este un protocol de nivel 7, transportat de UDP", 1], ["Rezervarea unei adrese IP se face pe baza adresei MAC", 1], ["Serverul DHCP își ia și el adresa prin DHCP", 0], ["Adresele se dau permanent, fără lease time", 0]],
+  e: `<ul>
+<li>Nivelul 7 (aplicație), peste UDP (pag. 56). ✓</li>
+<li>Rezervarea se face pe baza adresei MAC a clientului. ✓</li>
+<li>Serverul are IP fix, configurat manual. ✗</li>
+<li>Adresele sunt „închiriate” pe o perioadă (LEASE TIME), apoi clientul cere din nou. ✗</li>
+</ul>` },
+
+{ id: "dhcp6", t: "dhcp",
+  q: `Un laptop tocmai s-a conectat la rețea și nu are încă adresă IP. Ce mesaj DHCP trimite <b>primul</b>?`,
+  o: [["DHCPDISCOVER", 1], ["DHCPREQUEST", 0], ["DHCPINFORM", 0], ["DHCPOFFER", 0]],
+  e: `<ul>
+<li>Comunicarea o începe mereu <b>clientul</b>, cu DISCOVER (pag. 56–57). Îl trimite pe broadcast, pentru că nu are IP și nu știe unde e serverul. ✓</li>
+<li>REQUEST vine abia după ce clientul a primit un OFFER.</li>
+<li>INFORM îl trimite doar un client care <b>are deja</b> IP.</li>
+<li>OFFER îl trimite serverul, nu clientul.</li>
+</ul>` },
+
+{ id: "dhcp7", t: "dhcp",
+  q: `Serverul DHCP primește un DHCPDISCOVER. Cu ce răspunde și spre ce port?`,
+  o: [["Cu DHCPOFFER", 1], ["Spre portul 68 UDP, pe care ascultă clientul", 1], ["Cu DHCPACK", 0], ["Spre portul 67 UDP", 0]],
+  e: `<ul>
+<li>Răspunsul la DISCOVER e <b>OFFER</b>: serverul propune o adresă IP (pag. 57).</li>
+<li>Îl trimite spre portul <b>68</b>, al clientului. Portul 67 e al serverului.</li>
+<li>La nivel IP e broadcast (255.255.255.255), pentru că clientul nu are încă IP. La nivel MAC poate fi broadcast sau unicast, pe MAC-ul clientului.</li>
+<li>ACK vine mai târziu, ca răspuns la REQUEST.</li>
+</ul>` },
+
+{ id: "dhcp8", t: "dhcp",
+  q: `Clientul primește oferte de la <b>două</b> servere DHCP și o acceptă pe prima. Ce trimite?`,
+  o: [["DHCPREQUEST", 1], ["De obicei pe broadcast, ca să afle și celălalt server că oferta lui nu a fost aleasă", 1], ["DHCPACK către primul server", 0], ["DHCPDECLINE către al doilea server", 0]],
+  e: `<ul>
+<li>Clientul acceptă o ofertă cu <b>REQUEST</b> (pag. 57). ✓</li>
+<li>Îl trimite de obicei pe broadcast, ca să-i informeze pe ceilalți clienți și pe eventualele alte servere DHCP. Așa află și al doilea server că oferta lui n-a fost aleasă. ✓</li>
+<li>ACK îl trimite serverul, nu clientul. ✗</li>
+<li>DECLINE se trimite doar când IP-ul oferit e deja folosit în rețea, nu ca să refuzi un server. ✗</li>
+</ul>` },
+
+{ id: "dhcp9", t: "dhcp",
+  q: `Un client cere prin DHCPREQUEST un IP care nu e valid în rețeaua actuală, de exemplu IP-ul vechi dintr-o altă rețea. Ce trimite serverul?`,
+  o: [["DHCPNACK", 1], ["De obicei pe broadcast", 1], ["DHCPDECLINE", 0], ["DHCPOFFER cu același IP", 0]],
+  e: `<ul>
+<li><b>NACK</b>: serverul respinge cererea, pentru că IP-ul cerut e invalid sau indisponibil. Se trimite de obicei pe broadcast (pag. 57). ✓</li>
+<li>DECLINE îl trimite <b>clientul</b>, nu serverul. ✗</li>
+<li>După NACK, clientul nu are adresă și o ia de la capăt, cu DISCOVER.</li>
+</ul>
+<p class="tip">Cine refuză? NACK = serverul refuză cererea. DECLINE = clientul refuză oferta.</p>` },
+
+{ id: "dhcp10", t: "dhcp",
+  q: `Un calculator se oprește și vrea să elibereze adresa primită prin DHCP. Ce trimite?`,
+  o: [["DHCPRELEASE", 1], ["Unicast, către IP-ul serverului DHCP", 1], ["DHCPDECLINE", 0], ["Pe broadcast, către toată rețeaua", 0]],
+  e: `<ul>
+<li><b>RELEASE</b>: clientul anunță că eliberează adresa, care devine disponibilă pentru alt client (pag. 57). ✓</li>
+<li>Se trimite <b>unicast</b>, pe IP-ul serverului. Clientul are IP și știe deja unde e serverul, deci nu mai are nevoie de broadcast. ✓</li>
+<li>DECLINE refuză o ofertă nouă, nu eliberează o adresă folosită. ✗</li>
+</ul>` },
+
+{ id: "dhcp11", t: "dhcp",
+  q: `Un PC are IP setat manual, dar vrea de la serverul DHCP adresele serverelor DNS și NTP. Ce se întâmplă?`,
+  o: [["Clientul trimite DHCPINFORM", 1], ["Serverul răspunde cu DHCPACK, care conține setările cerute", 1], ["Clientul trimite DHCPDISCOVER", 0], ["Serverul răspunde cu DHCPOFFER", 0]],
+  e: `<ul>
+<li><b>INFORM</b> îl trimite un client care are deja IP și vrea doar setări în plus. Lista setărilor cerute e inclusă în mesaj (pag. 57). ✓</li>
+<li>Serverul răspunde cu <b>ACK</b>, în care pune informațiile cerute. ✓</li>
+<li>INFORM merge pe broadcast dacă clientul nu știe IP-ul serverului, altfel unicast.</li>
+<li>DISCOVER și OFFER sunt pentru obținerea unei adrese IP, iar aici adresa există deja. ✗</li>
+</ul>` },
+
+{ id: "dhcp12", t: "dhcp",
+  q: `Ce mesaje DHCP trimite <b>serverul</b>?`,
+  o: [["DHCPOFFER", 1], ["DHCPACK", 1], ["DHCPNACK", 1], ["DHCPDECLINE", 0], ["DHCPINFORM", 0]],
+  e: `<div class="tbl"><table><thead><tr><th>Trimite clientul</th><th>Trimite serverul</th></tr></thead><tbody>
+<tr><td>DISCOVER, REQUEST, RELEASE, INFORM, DECLINE</td><td>OFFER, ACK, NACK</td></tr></tbody></table></div>
+<p class="tip">Serverul doar oferă (OFFER), confirmă (ACK) sau refuză (NACK). Tot restul pornește de la client.</p>` },
+
+{ id: "dhcp13", t: "dhcp",
+  q: `<p>Pe un client care tocmai pornește captezi:</p><pre class="term"><span class="d">$</span> sudo tcpdump -n -v -i eth0 port 67 or port 68
+IP 0.0.0.0.68 &gt; 255.255.255.255.67: BOOTP/DHCP, Request from 08:00:27:aa:bb:cc, length 300
+      DHCP-Message (53), length 1: Discover
+IP 192.168.0.1.67 &gt; 255.255.255.255.68: BOOTP/DHCP, Reply, length 300
+      Your-IP 192.168.0.57
+      DHCP-Message (53), length 1: Offer</pre><p>Ce afirmații sunt corecte?</p>`,
+  o: [["Primul pachet e DHCPDISCOVER, trimis de client de pe portul 68 spre portul 67", 1], ["Sursa 0.0.0.0 arată că clientul nu are încă IP", 1], ["Serverul DHCP are adresa 192.168.0.1 și îi oferă clientului 192.168.0.57", 1], ["Al doilea pachet e trimis de client", 0], ["DHCP merge peste TCP", 0]],
+  e: `<ol>
+<li>tcpdump scrie adresa și portul împreună: <code>0.0.0.0.68</code> = IP-ul 0.0.0.0, portul 68.</li>
+<li><b>Pachetul 1</b>: de la 0.0.0.0:68 (clientul, încă fără IP) la 255.255.255.255:67 (broadcast, spre portul serverului), cu tipul „Discover” ⇒ DHCPDISCOVER.</li>
+<li><b>Pachetul 2</b>: de la 192.168.0.1:67 (serverul) la 255.255.255.255:68 (portul clientului), cu tipul „Offer” și <code>Your-IP 192.168.0.57</code> ⇒ serverul îi oferă clientului adresa 192.168.0.57. E broadcast la nivel IP pentru că clientul nu are încă IP.</li>
+<li>Urmează REQUEST de la client și ACK de la server (D-O-R-A).</li>
+<li>Porturile 67 și 68 sunt UDP. DHCP nu folosește TCP (pag. 56).</li>
+</ol>` },
+
+{ id: "dhcp14", t: "dhcp",
+  q: `Clientul primește un OFFER cu 192.168.0.57. Înainte să folosească adresa, trimite un ARP Probe și primește răspuns de la alt dispozitiv. Ce este corect?`,
+  o: [["Răspunsul la ARP Probe arată că 192.168.0.57 e deja folosit", 1], ["Clientul trimite DHCPDECLINE", 1], ["Serverul trimite DHCPNACK", 0], ["Clientul trimite DHCPRELEASE", 0]],
+  e: `<ol>
+<li>ARP Probe (pag. 53) = ARP Request trimis înainte de a-și seta IP-ul. Dacă cineva răspunde, adresa e deja folosită. ✓</li>
+<li>DECLINE (pag. 57) = clientul refuză oferta, pentru că IP-ul oferit e deja folosit în rețea. ✓</li>
+<li>NACK îl trimite serverul, ca răspuns la un REQUEST greșit. Aici clientul descoperă problema. ✗</li>
+<li>RELEASE eliberează o adresă pe care clientul a folosit-o, nu una refuzată. ✗</li>
+</ol>` },
+
+{ id: "dhcp15", t: "dhcp",
+  q: `Ce informații poate primi clientul prin DHCP, pe lângă adresa IP?`,
+  o: [["Masca de rețea, care e obligatorie", 1], ["Adresa gateway-ului", 1], ["Adresele serverelor DNS", 1], ["Parola rețelei WiFi", 0]],
+  e: `<p>Pag. 56: masca de rețea (obligatorie), adresa router-ului (gateway), adresele serverelor DNS, adresele unor servicii din rețea (NTP, BOOTP) și fișierele de boot, dacă e cazul.</p>
+<p>Parola WiFi îți trebuie ca să te conectezi la rețea, deci înainte să poți vorbi cu serverul DHCP. ✗</p>` },
+
+{ id: "dhcp16", t: "dhcp",
+  q: `Despre lease time și rezervări în DHCP, ce este corect?`,
+  o: [["La expirarea lease-ului, clientul cere din nou o adresă", 1], ["De obicei primește aceeași adresă, dacă e disponibilă", 1], ["Rezervarea leagă un IP de adresa MAC a clientului", 1], ["Adresele rezervate se recomandă să fie în intervalul dinamic", 0]],
+  e: `<ul>
+<li>Adresele sunt „închiriate” pe o perioadă (LEASE TIME). La expirare, clientul cere din nou și de obicei primește aceeași adresă, dacă e disponibilă (pag. 56). ✓</li>
+<li>Rezervarea se face pe baza adresei MAC: clientul primește mereu același IP. ✓</li>
+<li>Cursul recomandă ca adresele rezervate să <b>nu</b> facă parte din intervalul de adrese dinamice. ✗</li>
+</ul>` },
+
+/* ───────────── OSI ───────────── */
+{ id: "osi1", t: "osi",
+  q: `Ce asocieri echipament/protocol – nivel OSI sunt corecte, după curs?`,
+  o: [["Hub – nivelul 1", 1], ["Switch – nivelul 2", 1], ["ARP – nivelul 3", 1], ["DHCP – nivelul 4", 0]],
+  e: `<ul>
+<li>Hub: nivelul 1, doar electric, fără „inteligență” (pag. 46). Switch: nivelul 2, citește MAC-urile (pag. 47).</li>
+<li>ARP: cursul îl pune la <b>nivelul 3</b> (pag. 50). Unele surse spun nivelul 2; la examen urmezi cursul.</li>
+<li>DHCP: nivelul <b>7</b>, aplicație (pag. 56). ✗</li>
+</ul>` },
+
+{ id: "osi2", t: "osi",
+  q: `Ce asocieri nivel – unitate de date (PDU) sunt corecte?`,
+  o: [["Nivelul 2 – frame", 1], ["Nivelul 3 – pachet", 1], ["Nivelul 4 – segment / datagramă", 1], ["Nivelul 1 – frame", 0]],
+  e: `<p>Pag. 13–15: nivelul 1 – bit/simbol, nivelul 2 – frame, nivelul 3 – pachet, nivelul 4 – segment/datagramă.</p>` },
+
+{ id: "osi3", t: "osi",
+  q: `Ce afirmații despre TCP și UDP sunt corecte?`,
+  o: [["TCP este orientat pe conexiune", 1], ["UDP nu garantează ordinea pachetelor", 1], ["UDP retransmite pachetele pierdute", 0], ["Socket = IP + port", 1]],
+  e: `<ul>
+<li>TCP: orientat pe conexiune, confirmă fiecare pachet, retransmite, reasamblează în ordine (pag. 19). ✓</li>
+<li>UDP: fără conexiune, fără retransmisii și fără ordine garantată. ✓ / ✗ pentru „retransmite”.</li>
+<li>PORT + IP = SOCKET (pag. 19). ✓</li>
+</ul>` },
+
+{ id: "osi4", t: "osi",
+  q: `Nivelul <b>Network Access</b> din stiva TCP/IP corespunde nivelurilor OSI:`,
+  o: [["Physical (1)", 1], ["Data Link (2)", 1], ["Network (3)", 0], ["Transport (4)", 0]],
+  e: `<p>Pag. 18: Network Access implementează nivelurile Data Link și Physical. Nivelul 3 OSI corespunde nivelului Internet (IP), iar nivelul 4, nivelului Transport (TCP/UDP).</p>` },
+
+/* ───────────── NAT ───────────── */
+{ id: "nat1", t: "nat",
+  q: `Ce afirmații despre NAT sunt corecte?`,
+  o: [["IP masquerading este SNAT: rețeaua privată iese prin IP-ul public al routerului", 1], ["Port forwarding este DNAT", 1], ["DMZ trimite conexiunile de pe orice port către un singur host intern", 1], ["Pe același Remote Port se pot pune mai multe reguli DNAT", 0]],
+  e: `<ul>
+<li>Masquerading = SNAT, one-to-many (pag. 61). ✓</li>
+<li>Port forwarding = DNAT; DMZ e un caz generalizat de DNAT, pe toate porturile (pag. 64). ✓</li>
+<li>Pe un Remote Port se poate pune <b>o singură</b> regulă DNAT. Pe același Local Address/Port pot fi oricâte. ✗</li>
+</ul>` },
+
+{ id: "nat2", t: "nat",
+  q: `<p>Tabela de rutare (<code>route -n</code>):</p><pre class="term"><span class="d">Destination     Gateway         Genmask         Flags Metric Iface</span>
+0.0.0.0         192.168.0.1     0.0.0.0         UG    100    eno1
+0.0.0.0         10.0.0.1        0.0.0.0         UG    600    wlan0
+192.168.0.0     0.0.0.0         255.255.0.0     U     100    eno1</pre><p style="margin-top:10px">Ce este corect?</p>`,
+  o: [["Ruta default folosită trece prin 192.168.0.1", 1], ["Destinația 0.0.0.0 înseamnă „toate adresele”", 1], ["Pentru 192.168.5.7 nu se folosește niciun gateway", 1], ["Se folosește ruta prin 10.0.0.1, pentru că are metric mai mare", 0]],
+  e: `<ol>
+<li>Sunt două rute default. Câștigă cea cu <b>metric mai mic</b> (cost mai mic, prioritate mai mare): 100 &lt; 600 ⇒ prin 192.168.0.1 (pag. 63). Cea prin 10.0.0.1 se folosește doar dacă prima nu e disponibilă.</li>
+<li>0.0.0.0 ca destinație e o convenție pentru „toate adresele”.</li>
+<li>192.168.5.7 AND 255.255.0.0 = 192.168.0.0 ⇒ se potrivește cu a treia rută, care nu are gateway (0.0.0.0, flag U) ⇒ pachetul merge direct pe eno1.</li>
+</ol>` },
+
+/* ───────────── VLAN și management ───────────── */
+{ id: "vlan1", t: "vlan",
+  q: `Ce afirmații despre VLAN (IEEE 802.1Q) sunt corecte?`,
+  o: [["Adaugă un câmp de 4 bytes în cadrul Ethernet", 1], ["TPID are valoarea 0x8100", 1], ["Acționează la nivelul 2", 1], ["Acționează la nivelul 3", 0]],
+  e: `<ul>
+<li>802.1Q (dot1q) adaugă 4 bytes în cadrul Ethernet (pag. 66).</li>
+<li>TPID = 0x8100, o valoare fixă care identifică header-ul (pag. 67).</li>
+<li>VLAN acționează la nivelul 2. Segregarea se face în switch, nu în clienți.</li>
+</ul>` },
+
+{ id: "vlan2", t: "vlan",
+  q: `Despre câmpul <b>VID</b> (VLAN Identifier), ce este corect?`,
+  o: [["Are 12 biți", 1], ["Permite 2¹² = 4096 de valori", 1], ["Are 3 biți", 0], ["Definește prioritatea cadrului", 0]],
+  e: `<ol>
+<li>Header-ul 802.1Q: TPID 16 biți + PCP 3 biți + DEI 1 bit + VID 12 biți = 32 de biți = 4 bytes (pag. 67).</li>
+<li>VID are 12 biți ⇒ 2¹² = 4096 de combinații.</li>
+<li>Prioritatea o dă <b>PCP</b> (3 biți), nu VID. DEI spune dacă un cadru poate fi aruncat la congestie.</li>
+</ol>` },
+
+{ id: "vlan3", t: "vlan",
+  q: `Despre porturile unui switch 802.1Q, ce este corect?`,
+  o: [["Un port ACCESS aparține unui singur VLAN", 1], ["Cadrele ies pe un port ACCESS fără tag (untagged)", 1], ["Un port TRUNK transportă mai multe VLAN-uri între switch-uri", 1], ["Pe un port TRUNK cadrele circulă obligatoriu fără tag", 0]],
+  e: `<ul>
+<li>ACCESS: un singur VLAN. Cadrele intră untagged și primesc tag-ul portului; la ieșire tag-ul e scos (pag. 68).</li>
+<li>TRUNK: duce mai multe VLAN-uri pe aceeași legătură fizică, între switch-uri. Cadrele sunt obligatoriu <b>tagged</b> (cu excepția unui eventual PVID). ✗ pentru ultima variantă.</li>
+</ul>` },
+
+{ id: "vlan4", t: "vlan",
+  q: `Despre rețelele de management, ce este corect?`,
+  o: [["La serverele Dell interfața se numește iDRAC, la HP iLO", 1], ["Interfața OOB este folosită strict pentru configurare", 1], ["Rețeaua de management se separă de cea de date, cel puțin prin VLAN-uri", 1], ["iDRAC funcționează doar când sistemul de operare rulează", 0]],
+  e: `<ul>
+<li>iDRAC (Dell) și iLO (HP); OOB = Out-of-Band, interfață dedicată doar configurării (pag. 70). ✓</li>
+<li>Rețeaua de management se separă de rețeaua de date, cel puțin logic prin VLAN-uri (pag. 71). ✓</li>
+<li>Aceste interfețe pornesc la punerea sub tensiune, chiar dacă serverul e oprit sau nu are sistem de operare. ✗</li>
+</ul>` }
+];
+
+/* ───────────── utilitare ───────────── */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const fmt = x => String(Math.round(x * 100) / 100).replace(".", ",");
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const hex2 = n => n.toString(16).toUpperCase().padStart(2, "0");
+const bin4 = n => n.toString(2).padStart(4, "0");
+const bin8 = n => n.toString(2).padStart(8, "0");
+const nib = s => s.slice(0, 4) + " " + s.slice(4);
+const spaced = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const decomp = n => n === 0 ? "0" : [128, 64, 32, 16, 8, 4, 2, 1].filter(p => n & p).join(" + ");
+const ORD = ["primul", "al doilea", "al treilea", "al patrulea"];
+/* Variantele apar amestecate; fiecare etichetă își păstrează indexul original în data-i */
+const shuffled = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+const pickedOf = (box, n) => { const p = new Array(n).fill(false); $$(".opt", box).forEach(l => { p[+l.dataset.i] = $("input", l).checked; }); return p; };
+
+/* ───────────── stare (salvată local, opțional) ───────────── */
+const KEY = "grila-ar-v1";
+let state = { sel: {}, done: {}, filter: "all", order: null };
+try {
+  const s = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (s && typeof s === "object") state = Object.assign(state, s);
+  if (!state.sel || typeof state.sel !== "object") state.sel = {};
+  if (!state.done || typeof state.done !== "object") state.done = {};
+} catch (e) { /* fără stocare: pagina merge oricum */ }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+/* Punctaj în stil Moodle: fiecare variantă corectă bifată +1/nr_corecte, fiecare greșită bifată −1/nr_greșite, minim 0 */
+function scoreOf(q, picked) {
+  const nc = q.o.filter(o => o[1]).length, nw = q.o.length - nc;
+  let s = 0;
+  q.o.forEach((o, i) => { if (picked[i]) s += o[1] ? 1 / nc : -(nw ? 1 / nw : 0); });
+  return Math.max(0, Math.min(1, s));
+}
+const pickedFromState = q => { const sel = state.sel[q.id] || []; return q.o.map((_, i) => sel.indexOf(i) >= 0); };
+
+/* ───────────── test ───────────── */
+const list = $("#qlist");
+const cards = {};
+
+function markOptions(container, opts, picked) {
+  const labels = $$(".opt", container);
+  opts.forEach((ok, i) => {
+    const lab = container.querySelector('.opt[data-i="' + i + '"]') || labels[i], m = $(".mark", lab), inp = $("input", lab);
+    lab.classList.remove("is-ok", "is-bad", "is-missed", "is-dim");
+    if (picked[i] && ok) { lab.classList.add("is-ok"); m.textContent = "✓ corect"; }
+    else if (picked[i]) { lab.classList.add("is-bad"); m.textContent = "✗ greșit"; }
+    else if (ok) { lab.classList.add("is-missed"); m.textContent = "trebuia bifat"; }
+    else { lab.classList.add("is-dim"); m.textContent = ""; }
+    inp.disabled = true;
+  });
+}
+function clearOptions(container) {
+  $$(".opt", container).forEach(lab => {
+    lab.classList.remove("is-ok", "is-bad", "is-missed", "is-dim");
+    $(".mark", lab).textContent = "";
+    const inp = $("input", lab); inp.disabled = false; inp.checked = false;
+  });
+}
+
+function check(q, a, persist) {
+  const picked = pickedOf(a, q.o.length);
+  const s = scoreOf(q, picked);
+  markOptions(a, q.o.map(o => !!o[1]), picked);
+  a.classList.add("done");
+  const v = $(".verdict", a);
+  const none = !picked.some(Boolean);
+  v.className = "verdict " + (s >= 0.999 ? "ok" : s > 0 ? "part" : "bad");
+  v.textContent = s >= 0.999 ? "Complet corect · 1 p" : s > 0 ? "Parțial · " + fmt(s) + " p" : none ? "Nimic bifat · 0 p" : "Greșit · 0 p";
+  $(".expl", a).hidden = false;
+  $(".js-check", a).hidden = true;
+  $(".js-retry", a).hidden = false;
+  state.done[q.id] = true;
+  if (persist) { save(); updateScore(); }
+}
+function retry(q, a, persist) {
+  clearOptions(a);
+  a.classList.remove("done");
+  const v = $(".verdict", a); v.className = "verdict"; v.textContent = "";
+  $(".expl", a).hidden = true;
+  $(".js-check", a).hidden = false;
+  $(".js-retry", a).hidden = true;
+  delete state.done[q.id]; delete state.sel[q.id];
+  if (persist) { save(); updateScore(); }
+}
+
+function build() {
+  Q.forEach(q => {
+    const a = document.createElement("article");
+    a.className = "q"; a.id = "q-" + q.id; a.dataset.topic = q.t;
+    a.innerHTML =
+      '<div class="q-head"><span class="q-num"></span><span class="tag" style="--tag:var(--t-' + q.t + ')">' + TNAME[q.t] + '</span></div>' +
+      '<div class="q-text">' + q.q + '</div>' +
+      '<div class="opts">' + shuffled(q.o.map((_, i) => i)).map(i =>
+        '<label class="opt" data-i="' + i + '"><input type="checkbox" id="' + q.id + '-' + i + '"><span class="opt-t">' + q.o[i][0] + '</span><span class="mark"></span></label>').join("") + '</div>' +
+      '<div class="q-foot"><button type="button" class="btn primary js-check">Verifică</button><button type="button" class="btn js-retry" hidden>Încearcă din nou</button><span class="verdict" aria-live="polite"></span></div>' +
+      '<div class="expl" hidden><div class="expl-h">Explicație</div>' + q.e + '</div>';
+    $(".js-check", a).addEventListener("click", () => check(q, a, true));
+    $(".js-retry", a).addEventListener("click", () => retry(q, a, true));
+    $$("input", a).forEach(inp => inp.addEventListener("change", () => {
+      state.sel[q.id] = pickedOf(a, q.o.length).map((x, i) => x ? i : -1).filter(i => i >= 0);
+      save();
+    }));
+    cards[q.id] = a;
+  });
+  const ids = Q.map(q => q.id);
+  const order = Array.isArray(state.order) && state.order.length === ids.length && ids.every(id => state.order.indexOf(id) >= 0) ? state.order : ids;
+  order.forEach(id => list.appendChild(cards[id]));
+  Q.forEach(q => {
+    const a = cards[q.id], sel = state.sel[q.id] || [];
+    $$(".opt", a).forEach(l => { $("input", l).checked = sel.indexOf(+l.dataset.i) >= 0; });
+    if (state.done[q.id]) check(q, a, false);
+  });
+}
+
+function isWrong(q) { return !!state.done[q.id] && scoreOf(q, pickedFromState(q)) < 0.999; }
+
+function renumber() {
+  let n = 0;
+  $$(".q", list).forEach(a => { if (!a.hidden) { n++; $(".q-num", a).textContent = n; } });
+  $("#empty").hidden = n > 0;
+}
+function applyFilter() {
+  const f = state.filter;
+  Q.forEach(q => { cards[q.id].hidden = !(f === "all" || f === q.t || (f === "wrong" && isWrong(q))); });
+  renumber();
+}
+
+function buildChips() {
+  const box = $("#chips");
+  const items = [["all", "Toate", Q.length]].concat(TOPICS.map(t => [t[0], t[1], Q.filter(q => q.t === t[0]).length]), [["wrong", "De revăzut", 0]]);
+  if (!items.some(it => it[0] === state.filter)) state.filter = "all";
+  box.innerHTML = items.map(it =>
+    '<button type="button" class="chip" data-f="' + it[0] + '" aria-pressed="' + (state.filter === it[0]) + '">' + it[1] +
+    '<span class="n"' + (it[0] === "wrong" ? ' id="wrong-n"' : '') + '>' + it[2] + '</span></button>').join("");
+  box.addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    state.filter = b.dataset.f; save();
+    $$(".chip", box).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    applyFilter();
+  });
+}
+
+function updateScore() {
+  let done = 0, sum = 0, wrong = 0;
+  Q.forEach(q => {
+    if (!state.done[q.id]) return;
+    done++;
+    const s = scoreOf(q, pickedFromState(q));
+    sum += s; if (s < 0.999) wrong++;
+  });
+  const el = $("#score");
+  if (!done) el.innerHTML = "Nicio întrebare verificată · <b>0</b>/" + Q.length;
+  else {
+    const pct = Math.round(sum / done * 100);
+    el.innerHTML = "<b>" + done + "</b>/" + Q.length + " verificate · <b>" + fmt(sum) + "</b> p · " + pct + "% (≈ " + fmt(Math.round(sum / done * 100) / 10) + " din 10)";
+  }
+  $("#prog").style.width = (done / Q.length * 100) + "%";
+  const wn = $("#wrong-n"); if (wn) wn.textContent = wrong;
+}
+
+$("#btn-all").addEventListener("click", () => {
+  Q.forEach(q => { const a = cards[q.id]; if (!a.hidden && !state.done[q.id]) check(q, a, false); });
+  save(); updateScore();
+});
+$("#btn-shuffle").addEventListener("click", () => {
+  const ids = $$(".q", list).map(a => a.id.slice(2));
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
+  ids.forEach(id => list.appendChild(cards[id]));
+  state.order = ids; save(); renumber();
+});
+let resetTimer = null;
+$("#btn-reset").addEventListener("click", e => {
+  const b = e.currentTarget;
+  if (!b.classList.contains("warn")) {
+    b.classList.add("warn"); b.textContent = "Sigur? Apasă din nou";
+    resetTimer = setTimeout(() => { b.classList.remove("warn"); b.textContent = "Ia-o de la capăt"; }, 3500);
+    return;
+  }
+  clearTimeout(resetTimer);
+  b.classList.remove("warn"); b.textContent = "Ia-o de la capăt";
+  Q.forEach(q => retry(q, cards[q.id], false));
+  state.sel = {}; state.done = {};
+  save(); updateScore(); applyFilter();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* ───────────── file (Test / Exerciții / Recapitulare), deschise și prin #test, #exercitii, #recapitulare ───────────── */
+const TAB_BY_HASH = { test: "tab-test", exercitii: "tab-gen", recapitulare: "tab-rec" };
+const PANEL_OF = { "tab-test": "panel-test", "tab-gen": "panel-gen", "tab-rec": "panel-rec" };
+function showTab(tid) {
+  $$(".tab").forEach(x => x.setAttribute("aria-selected", String(x.id === tid)));
+  Object.keys(PANEL_OF).forEach(k => { $("#" + PANEL_OF[k]).hidden = k !== tid; });
+}
+$$(".tab").forEach(t => t.addEventListener("click", () => {
+  showTab(t.id);
+  const tok = Object.keys(TAB_BY_HASH).find(k => TAB_BY_HASH[k] === t.id);
+  try { history.replaceState(null, "", "#" + tok); } catch (e) {}
+}));
+function tabFromHash() { const h = (location.hash || "").slice(1); if (TAB_BY_HASH[h]) showTab(TAB_BY_HASH[h]); }
+window.addEventListener("hashchange", tabFromHash);
+$("#rec-toc").addEventListener("click", e => {
+  const a = e.target.closest("a"); if (!a) return;
+  const el = document.getElementById(a.getAttribute("href").slice(1));
+  if (!el) return;
+  e.preventDefault();
+  const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+});
+
+/* ───────────── generatoare ───────────── */
+function genMac() {
+  let bytes, kind;
+  if (Math.random() < 0.08) { bytes = [255, 255, 255, 255, 255, 255]; kind = "bcast"; }
+  else {
+    const r = Math.random();
+    kind = r < 0.34 ? "gu" : r < 0.64 ? "lu" : r < 0.86 ? "mg" : "ml";
+    const lows = { gu: [0, 4, 8, 12], lu: [2, 6, 10, 14], mg: [1, 5, 9, 13], ml: [3, 7, 11, 15] }[kind];
+    bytes = [rnd(0, 15) * 16 + pick(lows)];
+    for (let i = 0; i < 5; i++) bytes.push(rnd(0, 255));
+    if (kind === "gu" && Math.random() < 0.25) bytes[0] = 0;
+    if (kind === "mg" && Math.random() < 0.35) bytes = [0x01, 0x00, 0x5E, rnd(0, 127), rnd(0, 255), rnd(0, 255)];
+    if (kind === "ml" && Math.random() < 0.35) bytes = [0x33, 0x33, rnd(0, 255), rnd(0, 255), rnd(0, 255), rnd(0, 255)];
+  }
+  const sep = Math.random() < 0.5 ? ":" : "-";
+  const text = bytes.map(hex2).join(sep);
+  const opts = ["Unicast", "Multicast", "Broadcast", "Administrată global (UAA)", "Administrată local (LAA)"];
+  const b0 = bytes[0] & 1, b1 = (bytes[0] >> 1) & 1;
+  const correct = kind === "bcast" ? [2] : [b0 ? 1 : 0, b1 ? 4 : 3];
+  let expl;
+  if (kind === "bcast") {
+    expl = '<p>Toți cei 48 de biți sunt 1 (<code>FF</code> = <span class="bits">1111 1111</span>), deci este adresa specială de <b>broadcast</b> (pag. 25): cadrul ajunge la toate dispozitivele din rețea. Tehnic și b0 = 1, dar adresa are numele ei, așa că la examen alegi doar „Broadcast”.</p>';
+  } else {
+    const h = hex2(bytes[0]), hi = h[0], lo = h[1];
+    const bh = bin4(parseInt(hi, 16)), bl = bin4(parseInt(lo, 16));
+    const bits = bh + " " + bl.slice(0, 2) + '<i class="b1">' + bl[2] + '</i><i class="b0">' + bl[3] + '</i>';
+    expl = '<ol>' +
+      '<li>Contează doar primul byte: <code>' + h + '</code>. Ceilalți cinci nu influențează rezultatul.</li>' +
+      '<li>Fiecare cifră hex devine 4 biți: <code>' + hi + '</code> → <code>' + bh + '</code>, <code>' + lo + '</code> → <code>' + bl + '</code>, deci <span class="bits">' + bits + '</span>.</li>' +
+      '<li>b0 (ultimul bit) = ' + b0 + ' ⇒ <b>' + (b0 ? "multicast" : "unicast") + '</b>.</li>' +
+      '<li>b1 (penultimul bit) = ' + b1 + ' ⇒ <b>' + (b1 ? "administrată local" : "administrată global") + '</b>.</li>' +
+      '</ol>' +
+      '<p class="tip">Scurtătură: a doua cifră, <code>' + lo + '</code>, este ' + (b0 ? "impară ⇒ multicast" : "pară ⇒ unicast") + '. ' +
+      (b1 ? '<code>' + lo + '</code> e în grupul 2, 3, 6, 7, A, B, E, F ⇒ locală.' : '<code>' + lo + '</code> nu e în grupul 2, 3, 6, 7, A, B, E, F ⇒ globală.') + '</p>' +
+      (bytes[0] === 1 && bytes[1] === 0 && bytes[2] === 0x5E ? '<p>Prefixul 01:00:5E este chiar intervalul multicast dat ca exemplu în curs (pag. 24).</p>' : '');
+  }
+  return { label: "Adresa MAC", text, opts, correct, expl };
+}
+
+function isSpecialIp(o) {
+  const a = o[0], b = o[1], c = o[2];
+  return a === 0 || a === 127 || a === 255 || (a === 169 && b === 254) || (a === 100 && b >= 64 && b <= 127) ||
+    (a === 198 && (b === 18 || b === 19)) || (a === 198 && b === 51 && c === 100) || (a === 203 && b === 0 && c === 113) ||
+    (a === 192 && b === 0 && (c === 0 || c === 2)) || (a === 192 && b === 88 && c === 99);
+}
+function genIp() {
+  const R = () => rnd(0, 255);
+  const gens = [
+    () => [10, R(), R(), rnd(1, 254)],
+    () => [rnd(1, 126), R(), R(), rnd(1, 254)],
+    () => [172, rnd(16, 31), R(), rnd(1, 254)],
+    () => [172, pick([15, 32, rnd(0, 15), rnd(32, 255)]), R(), rnd(1, 254)],
+    () => [rnd(128, 191), R(), R(), rnd(1, 254)],
+    () => [192, 168, R(), rnd(1, 254)],
+    () => [192, pick([167, 169, rnd(1, 167), rnd(169, 255)]), R(), rnd(1, 254)],
+    () => [rnd(193, 223), R(), R(), rnd(1, 254)],
+    () => [rnd(224, 239), R(), R(), R()],
+    () => [rnd(240, 254), R(), R(), R()],
+    () => [pick([126, 128, 191, 192, 223, 224, 239, 240]), R(), R(), rnd(1, 254)]
+  ];
+  let o; do { o = pick(gens)(); } while (isSpecialIp(o));
+  const a = o[0];
+  const cls = a <= 127 ? "A" : a <= 191 ? "B" : a <= 223 ? "C" : a <= 239 ? "D" : "E";
+  const priv = a === 10 || (a === 172 && o[1] >= 16 && o[1] <= 31) || (a === 192 && o[1] === 168);
+  const opts = ["Clasa A", "Clasa B", "Clasa C", "Clasa D (multicast)", "Clasa E", "Privată", "Publică"];
+  const ci = "ABCDE".indexOf(cls);
+  const correct = ci <= 2 ? [ci, priv ? 5 : 6] : [ci];
+  const lead = { A: "0", B: "10", C: "110", D: "1110", E: "1111" }[cls];
+  const range = { A: "0–127", B: "128–191", C: "192–223", D: "224–239", E: "240–255" }[cls];
+  let step2;
+  if (cls === "A") step2 = a === 10 ? 'Clasa A are un singur interval privat: 10.x.x.x. Adresa începe cu 10 ⇒ <b>privată</b>.' : 'Clasa A are un singur interval privat: 10.x.x.x. Adresa începe cu ' + a + ', nu cu 10 ⇒ <b>publică</b>.';
+  else if (cls === "B") step2 = 'Intervalul privat din clasa B este 172.16.x.x – 172.31.x.x. ' + (a !== 172 ? 'Primul octet e ' + a + ', nu 172 ⇒ <b>publică</b>.' : priv ? 'Al doilea octet e ' + o[1] + ', între 16 și 31 ⇒ <b>privată</b>.' : 'Al doilea octet e ' + o[1] + ', în afara intervalului 16–31 ⇒ <b>publică</b>.');
+  else if (cls === "C") step2 = 'Intervalul privat din clasa C este 192.168.x.x. ' + (a !== 192 ? 'Primul octet e ' + a + ', nu 192 ⇒ <b>publică</b>.' : priv ? 'Adresa începe cu 192.168 ⇒ <b>privată</b>.' : 'Al doilea octet e ' + o[1] + ', nu 168 ⇒ <b>publică</b>.');
+  else if (cls === "D") step2 = 'Clasa D e rezervată pentru multicast (pag. 35). Nu o încadrezi ca privată sau publică.';
+  else step2 = 'Clasa E e rezervată pentru cercetare și utilizări viitoare (pag. 35). Nu o încadrezi ca privată sau publică.';
+  const expl = '<ol>' +
+    '<li>Contează primul octet: <b>' + a + '</b> = ' + decomp(a) + ' ⇒ <span class="bits">' + nib(bin8(a)) + '</span>.</li>' +
+    '<li>Începe cu <code>' + lead + '</code>, deci e în intervalul ' + range + ' ⇒ <b>clasa ' + cls + '</b>.</li>' +
+    '<li>' + step2 + '</li></ol>';
+  return { label: "Adresa IP", text: o.join("."), opts, correct, expl };
+}
+
+const toInt = o => o[0] * 16777216 + o[1] * 65536 + o[2] * 256 + o[3];
+const toOct = x => [x >>> 24, (x >>> 16) & 255, (x >>> 8) & 255, x & 255];
+const dotted = o => o.join(".");
+
+function genSub() {
+  const n = Math.random() < 0.75 ? rnd(16, 30) : rnd(8, 15);
+  const R = () => rnd(0, 255);
+  const o = pick([
+    () => [10, R(), R(), R()],
+    () => [172, rnd(16, 31), R(), R()],
+    () => [192, 168, R(), R()],
+    () => [pick([rnd(1, 126), rnd(128, 223)]), R(), R(), R()]
+  ])();
+  const ip = toInt(o);
+  const mask = (0xFFFFFFFF << (32 - n)) >>> 0;
+  const net = (ip & mask) >>> 0;
+  const bc = (net | (~mask >>> 0)) >>> 0;
+  const total = Math.pow(2, 32 - n), hosts = total - 2;
+  const mo = toOct(mask), no = toOct(net), bo = toOct(bc);
+  const full = Math.floor(n / 8), r = n % 8;
+  const parts = []; for (let i = 0; i < full; i++) parts.push(8); if (r) parts.push(r);
+  let steps = '<li><b>Masca.</b> /' + n + ' înseamnă ' + n + ' biți de 1: ' + parts.join(" + ") + '. ' +
+    (r ? ORD[full].charAt(0).toUpperCase() + ORD[full].slice(1) + ' octet are ' + r + ' biți de 1: <span class="bits">' + nib(bin8(mo[full])) + '</span> = ' + decomp(mo[full]) + ' = ' + mo[full] + '. ' : '') +
+    'Masca este <b>' + dotted(mo) + '</b>.</li>';
+  if (!r) {
+    steps += '<li><b>Adresa de rețea.</b> Masca are doar octeți de 255 și 0. Copiezi primii ' + full + ' octeți din IP și pui 0 în rest ⇒ <b>' + dotted(no) + '</b>.</li>' +
+      '<li><b>Broadcast.</b> Pui 255 în octeții în care masca are 0 ⇒ <b>' + dotted(bo) + '</b>.</li>';
+  } else {
+    const i = full, v = o[i], m = mo[i], w = v & m, B = 256 - m;
+    const p3 = s => String(s).padStart(3, " ");
+    const calc = '  ' + p3(v) + ' = ' + nib(bin8(v)) + '\n& ' + p3(m) + ' = ' + nib(bin8(m)) + '\n' + '─'.repeat(17) + '\n        ' + nib(bin8(w)) + ' = ' + w;
+    const blocks = []; for (let s = Math.max(0, w - B); s <= 255 && blocks.length < 5; s += B) blocks.push(s);
+    steps += '<li><b>Octetul care contează</b> e ' + ORD[i] + ', primul în care masca nu e 255.' + (i > 0 ? ' Octeții dinaintea lui se copiază din IP: ' + o.slice(0, i).join(".") + '.' : '') + '</li>' +
+      '<li><b>AND pe biți</b> între ' + v + ' și ' + m + ' (' + v + ' = ' + decomp(v) + '):<pre class="calc">' + calc + '</pre></li>' +
+      '<li><b>Mărimea blocului</b> = 256 − ' + m + ' = ' + B + '. Rețelele încep din ' + B + ' în ' + B + ': ' + blocks.join(", ") + (blocks[blocks.length - 1] + B <= 255 ? ", …" : "") + '. ' + v + ' se află între ' + w + ' și ' + (w + B - 1) + '.</li>' +
+      '<li><b>Adresa de rețea</b> = ' + (i > 0 ? o.slice(0, i).join(".") + '.' : '') + w + (i < 3 ? ', apoi 0 în octeții de după' : '') + ' ⇒ <b>' + dotted(no) + '</b>.</li>' +
+      '<li><b>Broadcast</b>: ' + ORD[i] + ' octet devine ' + w + ' + ' + B + ' − 1 = ' + (w + B - 1) + (i < 3 ? ', iar octeții de după devin 255' : '') + ' ⇒ <b>' + dotted(bo) + '</b>.</li>';
+  }
+  steps += '<li><b>Host-uri utilizabile</b> = 2<sup>32 − ' + n + '</sup> − 2 = 2<sup>' + (32 - n) + '</sup> − 2 = ' + spaced(total) + ' − 2 = <b>' + spaced(hosts) + '</b>. Interval utilizabil: ' + dotted(toOct(net + 1)) + ' – ' + dotted(toOct(bc - 1)) + '.</li>';
+  return { text: dotted(o) + "/" + n, ans: { mask: dotted(mo), net: dotted(no), bc: dotted(bo), hosts: hosts }, expl: '<ol>' + steps + '</ol>' };
+}
+
+/* ───────────── generatoare „bifează adresele” (liste de 6) ───────────── */
+function randMac(kind) {
+  const lows = { gu: [0, 4, 8, 12], lu: [2, 6, 10, 14], mg: [1, 5, 9, 13], ml: [3, 7, 11, 15] }[kind];
+  let b = [rnd(0, 15) * 16 + pick(lows)];
+  for (let i = 0; i < 5; i++) b.push(rnd(0, 255));
+  const r = Math.random();
+  if (kind === "gu" && r < 0.2) b[0] = 0;
+  if (kind === "mg" && r < 0.3) b = [0x01, 0x00, 0x5E, rnd(0, 127), rnd(0, 255), rnd(0, 255)];
+  if (kind === "ml" && r < 0.3) b = [0x33, 0x33, rnd(0, 255), rnd(0, 255), rnd(0, 255), rnd(0, 255)];
+  return b.map(hex2).join(":");
+}
+const MAC_CRIT = [
+  { t: "unicast", f: m => !m.bc && !m.b0, r: "Unicast înseamnă b0 = 0 (ultimul bit al primului octet), adică a doua cifră hex e pară: 0, 2, 4, 6, 8, A, C, E." },
+  { t: "multicast", f: m => !m.bc && !!m.b0, r: "Multicast înseamnă b0 = 1, adică a doua cifră hex e impară: 1, 3, 5, 7, 9, B, D, F." },
+  { t: "administrate local (LAA)", f: m => !m.bc && !!m.b1, r: "Locală înseamnă b1 = 1 (penultimul bit), adică a doua cifră hex e 2, 3, 6, 7, A, B, E sau F." },
+  { t: "administrate global (UAA)", f: m => !m.bc && !m.b1, r: "Globală înseamnă b1 = 0, adică a doua cifră hex e 0, 1, 4, 5, 8, 9, C sau D." },
+  { t: "unicast globale (unice la nivel global)", f: m => !m.bc && !m.b0 && !m.b1, r: "Trebuie b0 = 0 și b1 = 0, deci ultimii doi biți sunt 00: a doua cifră hex e 0, 4, 8 sau C." },
+  { t: "unicast administrate local", f: m => !m.bc && !m.b0 && !!m.b1, r: "Trebuie b0 = 0 și b1 = 1, deci ultimii doi biți sunt 10: a doua cifră hex e 2, 6, A sau E." },
+  { t: "multicast administrate global", f: m => !m.bc && !!m.b0 && !m.b1, r: "Trebuie b0 = 1 și b1 = 0, deci ultimii doi biți sunt 01: a doua cifră hex e 1, 5, 9 sau D." }
+];
+function genMacSet() {
+  const c = pick(MAC_CRIT), kinds = ["gu", "lu", "mg", "ml"];
+  let list, hits;
+  do {
+    list = [];
+    while (list.length < 6) { const s = randMac(pick(kinds)); if (list.indexOf(s) < 0) list.push(s); }
+    if (/^unicast/.test(c.t) && Math.random() < 0.25) list[rnd(0, 5)] = "FF:FF:FF:FF:FF:FF";
+    hits = list.filter(s => c.f(macInfo(s))).length;
+  } while (hits < 1 || hits > 4);
+  return { kind: "set", text: "Bifează adresele MAC <b>" + c.t + "</b>.",
+    opts: list.map(s => "<code>" + s + "</code>"),
+    correct: list.map((s, i) => c.f(macInfo(s)) ? i : -1).filter(i => i >= 0),
+    expl: '<p>' + c.r + ' Te uiți doar la primul octet; ceilalți cinci nu contează.</p>' + macTable(list, c.f) +
+      (list.indexOf("FF:FF:FF:FF:FF:FF") >= 0 ? '<p class="tip"><code>FF:FF:FF:FF:FF:FF</code> e adresa de broadcast, nu adresa unui dispozitiv, deci nu o bifezi la unicast.</p>' : '') };
+}
+
+const R_CLS = "Clasa se decide doar după primul octet: A 0–127, B 128–191, C 192–223, D 224–239, E 240–255 (pag. 30).";
+const R_PRIV = "Private sunt doar 10.x.x.x (clasa A), 172.16.x.x – 172.31.x.x (clasa B) și 192.168.x.x (clasa C) (pag. 36). Orice altă adresă din clasele A, B, C e publică.";
+const IP_CRIT = [
+  { t: "din clasa A", f: m => m.cls === "A", de: true, r: R_CLS },
+  { t: "din clasa B", f: m => m.cls === "B", de: true, r: R_CLS },
+  { t: "din clasa C", f: m => m.cls === "C", de: true, r: R_CLS },
+  { t: "din clasa D (multicast)", f: m => m.cls === "D", de: true, r: R_CLS },
+  { t: "private", f: m => m.priv, r: R_PRIV },
+  { t: "publice", f: m => !m.priv, r: R_PRIV },
+  { t: "private din clasa A", f: m => m.priv && m.cls === "A", r: R_CLS + " " + R_PRIV },
+  { t: "private din clasa B", f: m => m.priv && m.cls === "B", r: R_CLS + " " + R_PRIV },
+  { t: "private din clasa C", f: m => m.priv && m.cls === "C", r: R_CLS + " " + R_PRIV },
+  { t: "publice din clasa B", f: m => !m.priv && m.cls === "B", r: R_CLS + " " + R_PRIV },
+  { t: "publice din clasa C", f: m => !m.priv && m.cls === "C", r: R_CLS + " " + R_PRIV }
+];
+function genIpSet() {
+  const c = pick(IP_CRIT);
+  const R = () => rnd(0, 255), H = () => rnd(1, 254);
+  const abc = [
+    () => [10, R(), R(), H()],
+    () => [rnd(1, 126), R(), R(), H()],
+    () => [rnd(1, 126), pick([16, 20, 31, 168]), R(), H()],
+    () => [172, rnd(16, 31), R(), H()],
+    () => [172, pick([15, 32, rnd(0, 15), rnd(32, 255)]), R(), H()],
+    () => [rnd(128, 191), R(), R(), H()],
+    () => [192, 168, R(), H()],
+    () => [192, pick([167, 169, rnd(1, 167), rnd(169, 255)]), R(), H()],
+    () => [rnd(193, 223), R(), R(), H()],
+    () => [pick([126, 128, 191, 192, 223]), R(), R(), H()]
+  ];
+  const de = [() => [rnd(224, 239), R(), R(), H()], () => [rnd(240, 254), R(), R(), H()], () => [pick([224, 239, 240]), R(), R(), H()]];
+  let list, hits;
+  do {
+    list = [];
+    while (list.length < 6) {
+      const o = (c.de && Math.random() < 0.3 ? pick(de) : pick(abc))();
+      const s = o.join(".");
+      if (!isSpecialIp(o) && list.indexOf(s) < 0) list.push(s);
+    }
+    hits = list.filter(s => c.f(ipInfo(s))).length;
+  } while (hits < 1 || hits > 4);
+  return { kind: "set", text: "Bifează adresele IP <b>" + c.t + "</b>.",
+    opts: list.map(s => "<code>" + s + "</code>"),
+    correct: list.map((s, i) => c.f(ipInfo(s)) ? i : -1).filter(i => i >= 0),
+    expl: '<p>' + c.r + '</p>' + ipTable(list, c.f) };
+}
+
+const GEN = { mode: "mac", cur: null, checked: false, tally: { mac: [0, 0], macset: [0, 0], ip: [0, 0], ipset: [0, 0], sub: [0, 0] } };
+const genBox = $("#gen");
+const MODE_TAG = { mac: ["mac", "Adrese MAC"], macset: ["mac", "Listă MAC"], ip: ["ip", "Clase IP"], ipset: ["ip", "Listă IP"], sub: ["mask", "Calcul subrețea"] };
+const GENS = { mac: genMac, macset: genMacSet, ip: genIp, ipset: genIpSet, sub: genSub };
+
+function tallyText() { const t = GEN.tally[GEN.mode]; return "Corecte: " + t[0] + " din " + t[1]; }
+
+function renderGen() {
+  const c = GEN.cur, tg = MODE_TAG[GEN.mode];
+  const head = '<div class="gen-top"><span class="tag" style="--tag:var(--t-' + tg[0] + ')">' + tg[1] + '</span><span class="gen-tally" id="g-tally">' + tallyText() + '</span></div>';
+  const foot = '<div class="q-foot"><button type="button" class="btn primary" id="g-check">Verifică</button><button type="button" class="btn" id="g-next">Următorul exercițiu</button><span class="verdict" id="g-verdict" aria-live="polite"></span></div>' +
+    '<div class="expl" id="g-expl" hidden><div class="expl-h">Cum se rezolvă</div>' + c.expl + '</div>';
+  if (GEN.mode === "sub") {
+    const f = (id, lab, ph) => '<div class="field" id="f-' + id + '"><label for="s-' + id + '">' + lab + '</label><input id="s-' + id + '" autocomplete="off" spellcheck="false" inputmode="decimal" placeholder="' + ph + '"><div class="fb"></div></div>';
+    genBox.innerHTML = head + '<div class="gen-addr">' + c.text + '</div><p class="gen-ask">Calculează masca, adresa de rețea, broadcast-ul și numărul de host-uri utilizabile.</p>' +
+      '<form id="g-form" class="fields" novalidate>' + f("mask", "Masca", "255.255.255.0") + f("net", "Adresa de rețea", "x.x.x.x") + f("bc", "Adresa de broadcast", "x.x.x.x") + f("hosts", "Host-uri utilizabile", "număr") +
+      '<button type="submit" hidden></button></form>' + foot;
+    $("#g-form").addEventListener("submit", e => { e.preventDefault(); genCheck(); });
+  } else {
+    const opts = '<div class="opts">' + c.opts.map((o, i) => '<label class="opt"><input type="checkbox" id="g-' + i + '"><span class="opt-t">' + o + '</span><span class="mark"></span></label>').join("") + '</div>';
+    genBox.innerHTML = head + (c.kind === "set"
+      ? '<div class="gen-q">' + c.text + '</div><p class="gen-ask">Bifează toate adresele care se potrivesc. Ca la examen, o adresă bifată greșit scade punctajul.</p>'
+      : '<div class="gen-addr">' + c.text + '</div><p class="gen-ask">' + c.label + ': bifează toate variantele care se potrivesc.</p>') + opts + foot;
+  }
+  $("#g-check").addEventListener("click", genCheck);
+  $("#g-next").addEventListener("click", genNext);
+}
+
+function parseDotted(s) {
+  const p = String(s).trim().split(".");
+  if (p.length !== 4) return null;
+  const n = p.map(x => /^\s*\d{1,3}\s*$/.test(x) ? parseInt(x, 10) : NaN);
+  if (n.some(x => isNaN(x) || x > 255)) return null;
+  return n.join(".");
+}
+
+function genCheck() {
+  if (GEN.checked) return;
+  const c = GEN.cur, t = GEN.tally[GEN.mode];
+  let allOk, pts = 0;
+  if (GEN.mode === "sub") {
+    const res = {
+      mask: parseDotted($("#s-mask").value) === c.ans.mask,
+      net: parseDotted($("#s-net").value) === c.ans.net,
+      bc: parseDotted($("#s-bc").value) === c.ans.bc,
+      hosts: parseInt($("#s-hosts").value.replace(/[\s.]/g, ""), 10) === c.ans.hosts
+    };
+    const show = { mask: c.ans.mask, net: c.ans.net, bc: c.ans.bc, hosts: spaced(c.ans.hosts) };
+    Object.keys(res).forEach(k => {
+      const box = $("#f-" + k);
+      box.classList.add(res[k] ? "ok" : "bad");
+      $(".fb", box).textContent = res[k] ? "✓ corect" : "✗ corect era " + show[k];
+      $("input", box).readOnly = true;
+    });
+    allOk = Object.keys(res).every(k => res[k]);
+  } else {
+    const picked = $$("input", genBox).map(x => x.checked);
+    const want = c.opts.map((_, i) => c.correct.indexOf(i) >= 0);
+    markOptions(genBox, want, picked);
+    genBox.classList.add("locked");
+    allOk = want.every((w, i) => w === picked[i]);
+    pts = scoreOf({ o: want.map(w => ["", w ? 1 : 0]) }, picked);
+  }
+  t[1]++; if (allOk) t[0]++;
+  GEN.checked = true;
+  const v = $("#g-verdict");
+  v.className = "verdict " + (allOk ? "ok" : pts > 0 ? "part" : "bad");
+  v.textContent = GEN.mode === "sub" ? (allOk ? "Corect" : "Nu chiar, vezi rezolvarea")
+    : allOk ? "Corect · 1 p" : pts > 0 ? "Parțial · " + fmt(pts) + " p, vezi rezolvarea" : "Greșit · 0 p, vezi rezolvarea";
+  $("#g-tally").textContent = tallyText();
+  $("#g-expl").hidden = false;
+  $("#g-check").hidden = true;
+  $("#g-next").focus();
+}
+
+function genNext() {
+  GEN.checked = false;
+  genBox.classList.remove("locked");
+  GEN.cur = GENS[GEN.mode]();
+  renderGen();
+}
+
+$("#seg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  GEN.mode = b.dataset.m;
+  $$("#seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  genNext();
+});
+
+/* ───────────── pornire ───────────── */
+$("#qcount").textContent = "(" + Q.length + ")";
+build();
+buildChips();
+applyFilter();
+updateScore();
+genNext();
+tabFromHash();
+})();
+</script>
+
+</html>
