@@ -2028,7 +2028,7 @@ Profesori: **Boncalo Oana**, **DEFAULT**
 | - | 2024-12-08 | Adi | [Circuits/7SegmentDisplay.png](<DEFAULT/Notite/Adi/Circuits/7SegmentDisplay.png>) | 14 KB |
 | - | 2024-12-08 | Adi | [.gitignore](<DEFAULT/Notite/Adi/.gitignore>) | 10 B |
 
-## DEFAULT / Resurse (13 fisiere)
+## DEFAULT / Resurse (15 fisiere)
 
 | An | Adaugat | Sursa | Fisier | Marime |
 |---|---|---|---|---|
@@ -2045,6 +2045,8 @@ Profesori: **Boncalo Oana**, **DEFAULT**
 | - | 2026-05-27 | CTI_Mosteniri | [Mostenire/2.png](<DEFAULT/Resurse/CTI_Mosteniri/Mostenire/2.png>) | 752 KB |
 | - | 2026-05-27 | CTI_Mosteniri | [Mostenire/10.jpg](<DEFAULT/Resurse/CTI_Mosteniri/Mostenire/10.jpg>) | 225 KB |
 | - | 2026-05-27 | CTI_Mosteniri | [Mostenire/1.png](<DEFAULT/Resurse/CTI_Mosteniri/Mostenire/1.png>) | 710 KB |
+| - | 2021-06-01 | CTI_RO_2020_2024 | [secvential.pdf](<DEFAULT/Resurse/CTI_RO_2020_2024/secvential.pdf>) | 11 MB |
+| - | 2021-05-31 | CTI_RO_2020_2024 | [combinational.pdf](<DEFAULT/Resurse/CTI_RO_2020_2024/combinational.pdf>) | 15 MB |
 
 ## DEFAULT / Diverse (1 fisiere)
 

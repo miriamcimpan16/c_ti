@@ -183,11 +183,30 @@ Profesori: **Iapa Catalin**, **DEFAULT**
 
 # DEFAULT
 
-## DEFAULT / Teste (1 fisiere)
+## DEFAULT / Teste (8 fisiere)
 
 | An | Adaugat | Sursa | Fisier | Marime |
 |---|---|---|---|---|
 | 2026 | - | CTI_RO_2025_2029 | [Seria C/Lab Test 2026.01.14/Rand A2.jpeg](<DEFAULT/Teste/CTI_RO_2025_2029/Seria C/Lab Test 2026.01.14/Rand A2.jpeg>) | 60 KB |
+| - | 2020-11-26 | CTI_RO_2020_2024 | [test2/multimi.ml](<DEFAULT/Teste/CTI_RO_2020_2024/test2/multimi.ml>) | 5 KB |
+| - | 2020-11-26 | CTI_RO_2020_2024 | [test2/dictionare.ml](<DEFAULT/Teste/CTI_RO_2020_2024/test2/dictionare.ml>) | 7 KB |
+| - | 2020-11-26 | CTI_RO_2020_2024 | [test2/arbori.ml](<DEFAULT/Teste/CTI_RO_2020_2024/test2/arbori.ml>) | 13 KB |
+| - | 2020-11-25 | CTI_RO_2020_2024 | [teeest/test.ml](<DEFAULT/Teste/CTI_RO_2020_2024/teeest/test.ml>) | 3 KB |
+| - | 2020-11-24 | CTI_RO_2020_2024 | [test2/lab8_arbori.txt](<DEFAULT/Teste/CTI_RO_2020_2024/test2/lab8_arbori.txt>) | 13 KB |
+| - | 2020-11-24 | CTI_RO_2020_2024 | [test2/lab7_dictionare.txt](<DEFAULT/Teste/CTI_RO_2020_2024/test2/lab7_dictionare.txt>) | 7 KB |
+| - | 2020-11-24 | CTI_RO_2020_2024 | [test2/lab6_multimi.txt](<DEFAULT/Teste/CTI_RO_2020_2024/test2/lab6_multimi.txt>) | 5 KB |
+
+## DEFAULT / Examene (7 fisiere)
+
+| An | Adaugat | Sursa | Fisier | Marime |
+|---|---|---|---|---|
+| - | 2021-01-30 | CTI_RO_2020_2024 | [p1/examen.ml](<DEFAULT/Examene/CTI_RO_2020_2024/p1/examen.ml>) | 665 B |
+| - | 2021-01-30 | CTI_RO_2020_2024 | [examen/subiecte.ml](<DEFAULT/Examene/CTI_RO_2020_2024/examen/subiecte.ml>) | 4 KB |
+| - | 2021-01-30 | CTI_RO_2020_2024 | [examen/recursivitate.ml](<DEFAULT/Examene/CTI_RO_2020_2024/examen/recursivitate.ml>) | 4 KB |
+| - | 2021-01-30 | CTI_RO_2020_2024 | [examen/multimi.ml](<DEFAULT/Examene/CTI_RO_2020_2024/examen/multimi.ml>) | 2 KB |
+| - | 2021-01-30 | CTI_RO_2020_2024 | [examen/liste.ml](<DEFAULT/Examene/CTI_RO_2020_2024/examen/liste.ml>) | 9 KB |
+| - | 2021-01-30 | CTI_RO_2020_2024 | [examen/dictionare.ml](<DEFAULT/Examene/CTI_RO_2020_2024/examen/dictionare.ml>) | 5 KB |
+| - | 2021-01-29 | CTI_RO_2020_2024 | [examen/functii.ml](<DEFAULT/Examene/CTI_RO_2020_2024/examen/functii.ml>) | 3 KB |
 
 ## DEFAULT / Notite (2 fisiere)
 

@@ -20,6 +20,29 @@ Profesori: **Jivulescu**, **Lupa**, **Pater F**, **DEFAULT**
 
 # Lupa
 
+## Lupa / Seminare (18 fisiere)
+
+| An | Adaugat | Sursa | Fisier | Marime |
+|---|---|---|---|---|
+| - | 2021-06-10 | CTI_RO_2020_2024 | [Seminar Lupa/Sesiune - consultatii Examen.pdf](<Lupa/Seminare/CTI_RO_2020_2024/Seminar Lupa/Sesiune - consultatii Examen.pdf>) | 2 MB |
+| - | 2021-06-09 | CTI_RO_2020_2024 | [Seminar Lupa/S14 - Procese Poisson, Estimatori.pdf](<Lupa/Seminare/CTI_RO_2020_2024/Seminar Lupa/S14 - Procese Poisson, Estimatori.pdf>) | 2 MB |
+| - | 2021-06-09 | CTI_RO_2020_2024 | [Seminar Lupa/S13 - Covarianta, Lanturi Markov.pdf](<Lupa/Seminare/CTI_RO_2020_2024/Seminar Lupa/S13 - Covarianta, Lanturi Markov.pdf>) | 1 MB |
+| - | 2021-05-13 | CTI_RO_2020_2024 | [Seminar Lupa/S12 - Vectori aleatori continui, covarianta.pdf](<Lupa/Seminare/CTI_RO_2020_2024/Seminar Lupa/S12 - Vectori aleatori continui, covarianta.pdf>) | 976 KB |
+| - | 2021-05-06 | CTI_RO_2020_2024 | [Seminar Lupa/Vacanta - Integrale duble.pdf](<Lupa/Seminare/CTI_RO_2020_2024/Seminar Lupa/Vacanta - Integrale duble.pdf>) | 2 MB |
+| - | 2021-05-06 | CTI_RO_2020_2024 | [Seminar Lupa/S9 - Distributia normala, functia de repartitie.pdf](<Lupa/Seminare/CTI_RO_2020_2024/Seminar Lupa/S9 - Distributia normala, functia de repartitie.pdf>) | 829 KB |
+| - | 2021-05-06 | CTI_RO_2020_2024 | [Seminar Lupa/S8 - Variabile aleatoare continue, distributia exponentiala.pdf](<Lupa/Seminare/CTI_RO_2020_2024/Seminar Lupa/S8 - Variabile aleatoare continue, distributia exponentiala.pdf>) | 1 MB |
+| - | 2021-05-06 | CTI_RO_2020_2024 | [Seminar Lupa/S7 - final.jpg](<Lupa/Seminare/CTI_RO_2020_2024/Seminar Lupa/S7 - final.jpg>) | 97 KB |
+| - | 2021-05-06 | CTI_RO_2020_2024 | [Seminar Lupa/S7 - Distributia geometrica, binomiala, Bernoulli, Poisson.pdf](<Lupa/Seminare/CTI_RO_2020_2024/Seminar Lupa/S7 - Distributia geometrica, binomiala, Bernoulli, Poisson.pdf>) | 1 MB |
+| - | 2021-05-06 | CTI_RO_2020_2024 | [Seminar Lupa/S6 - Variabile aleatoare.pdf](<Lupa/Seminare/CTI_RO_2020_2024/Seminar Lupa/S6 - Variabile aleatoare.pdf>) | 2 MB |
+| - | 2021-05-06 | CTI_RO_2020_2024 | [Seminar Lupa/S4 - Conditionare iterata, evenimente independente, probabilitati totale, Bayes.pdf](<Lupa/Seminare/CTI_RO_2020_2024/Seminar Lupa/S4 - Conditionare iterata, evenimente independente, probabilitati totale, Bayes.pdf>) | 1 MB |
+| - | 2021-05-06 | CTI_RO_2020_2024 | [Seminar Lupa/S11 - Partial.pdf](<Lupa/Seminare/CTI_RO_2020_2024/Seminar Lupa/S11 - Partial.pdf>) | 1 MB |
+| - | 2021-05-06 | CTI_RO_2020_2024 | [Seminar Lupa/S10 - Simularea variabilelor aleatoare_ distributia Bernoulli, uniforma_ metoda respingerii.pdf](<Lupa/Seminare/CTI_RO_2020_2024/Seminar Lupa/S10 - Simularea variabilelor aleatoare_ distributia Bernoulli, uniforma_ metoda respingerii.pdf>) | 1 MB |
+| - | 2021-05-06 | CTI_RO_2020_2024 | [Seminar Lupa/S1 - Metode de numarare, principii de numarare.pdf](<Lupa/Seminare/CTI_RO_2020_2024/Seminar Lupa/S1 - Metode de numarare, principii de numarare.pdf>) | 1 MB |
+| - | 2021-04-12 | CTI_RO_2020_2024 | [Seminar Lupa/Consultatii T1.pdf](<Lupa/Seminare/CTI_RO_2020_2024/Seminar Lupa/Consultatii T1.pdf>) | 558 KB |
+| - | 2021-04-01 | CTI_RO_2020_2024 | [Seminar Lupa/S5.pdf](<Lupa/Seminare/CTI_RO_2020_2024/Seminar Lupa/S5.pdf>) | 404 KB |
+| - | 2021-04-01 | CTI_RO_2020_2024 | [Seminar Lupa/S3.pdf](<Lupa/Seminare/CTI_RO_2020_2024/Seminar Lupa/S3.pdf>) | 862 KB |
+| - | 2021-04-01 | CTI_RO_2020_2024 | [Seminar Lupa/S2.pdf](<Lupa/Seminare/CTI_RO_2020_2024/Seminar Lupa/S2.pdf>) | 972 KB |
+
 ## Lupa / Teste (45 fisiere)
 
 | An | Adaugat | Sursa | Fisier | Marime |
@@ -167,9 +190,9 @@ Profesori: **Jivulescu**, **Lupa**, **Pater F**, **DEFAULT**
 | - | - | CTI_RO_2025_2029 | [Prezentarea 2 Partea 2/Randul 2.jpg](<Pater F/Examene/CTI_RO_2025_2029/Prezentarea 2 Partea 2/Randul 2.jpg>) | 127 KB |
 | - | - | CTI_RO_2025_2029 | [Partial/Randul 2.jpeg](<Pater F/Examene/CTI_RO_2025_2029/Partial/Randul 2.jpeg>) | 80 KB |
 | - | - | CTI_RO_2025_2029 | [Partial/Randul 1.jpeg](<Pater F/Examene/CTI_RO_2025_2029/Partial/Randul 1.jpeg>) | 122 KB |
+| - | - | CTI_RO_2025_2029 (ani anteriori) | [Partial/Partial - probabilitati.jpg](<Pater F/Examene/CTI_RO_2025_2029 (ani anteriori)/Partial/Partial - probabilitati.jpg>) | 50 KB |
 | - | - | CTI_RO_2025_2029 | [Partea 2/Randul 2.jpg](<Pater F/Examene/CTI_RO_2025_2029/Partea 2/Randul 2.jpg>) | 542 KB |
 | - | - | CTI_RO_2025_2029 | [Partea 2/Randul 1.jpg](<Pater F/Examene/CTI_RO_2025_2029/Partea 2/Randul 1.jpg>) | 886 KB |
-| - | - | CTI_RO_2025_2029 (ani anteriori) | [Partial/Partial - probabilitati.jpg](<Pater F/Examene/CTI_RO_2025_2029 (ani anteriori)/Partial/Partial - probabilitati.jpg>) | 50 KB |
 | - | - | CTI_RO_2025_2029 (ani anteriori) | [Partea 2/Partea 2 - statistica.jpg](<Pater F/Examene/CTI_RO_2025_2029 (ani anteriori)/Partea 2/Partea 2 - statistica.jpg>) | 266 KB |
 
 ## Pater F / Probleme si Exercitii (12 fisiere)
@@ -457,7 +480,7 @@ Profesori: **Jivulescu**, **Lupa**, **Pater F**, **DEFAULT**
 | - | 2026-05-27 | CTI_Mosteniri | [Rezolvate/Exercitii_mosteniri.pdf](<DEFAULT/Partiale/CTI_Mosteniri/Rezolvate/Exercitii_mosteniri.pdf>) | 6 MB |
 | - | 2026-05-27 | CTI_Mosteniri | [Rezolvate/Exercitii.pdf](<DEFAULT/Partiale/CTI_Mosteniri/Rezolvate/Exercitii.pdf>) | 11 MB |
 
-## DEFAULT / Examene (181 fisiere)
+## DEFAULT / Examene (182 fisiere)
 
 | An | Adaugat | Sursa | Fisier | Marime |
 |---|---|---|---|---|
@@ -642,6 +665,7 @@ Profesori: **Jivulescu**, **Lupa**, **Pater F**, **DEFAULT**
 | - | 2026-05-27 | CTI_Mosteniri | [Partea_2/Subiecte_rezolvate/Mosteniri.pdf](<DEFAULT/Examene/CTI_Mosteniri/Partea_2/Subiecte_rezolvate/Mosteniri.pdf>) | 5 MB |
 | - | 2026-05-27 | CTI_Mosteniri | [Partea_2/Subiecte_rezolvate/Model_CV.pdf](<DEFAULT/Examene/CTI_Mosteniri/Partea_2/Subiecte_rezolvate/Model_CV.pdf>) | 3 MB |
 | - | 2026-05-27 | CTI_Mosteniri | [Partea_2/Subiecte/Mostenire/MS ctrl+f.pdf](<DEFAULT/Examene/CTI_Mosteniri/Partea_2/Subiecte/Mostenire/MS ctrl+f.pdf>) | 36 MB |
+| - | 2021-07-03 | CTI_RO_2020_2024 | [Subiecte/Examen/Partea 2 P1/MS ctrl+f(1).docx](<DEFAULT/Examene/CTI_RO_2020_2024/Subiecte/Examen/Partea 2 P1/MS ctrl+f(1).docx>) | 176 KB |
 
 ## DEFAULT / Teme (15 fisiere)
 
@@ -662,6 +686,14 @@ Profesori: **Jivulescu**, **Lupa**, **Pater F**, **DEFAULT**
 | - | 2026-05-27 | CTI_Mosteniri | [Teme_seminar/Tema_03.pdf](<DEFAULT/Teme/CTI_Mosteniri/Teme_seminar/Tema_03.pdf>) | 400 KB |
 | - | 2026-05-27 | CTI_Mosteniri | [Teme_seminar/Tema_02.pdf](<DEFAULT/Teme/CTI_Mosteniri/Teme_seminar/Tema_02.pdf>) | 303 KB |
 | - | 2026-05-27 | CTI_Mosteniri | [Teme_seminar/Tema_01.pdf](<DEFAULT/Teme/CTI_Mosteniri/Teme_seminar/Tema_01.pdf>) | 671 KB |
+
+## DEFAULT / Notite (3 fisiere)
+
+| An | Adaugat | Sursa | Fisier | Marime |
+|---|---|---|---|---|
+| - | 2021-04-11 | CTI_RO_2020_2024 | [Teorie MS T1.pdf](<DEFAULT/Notite/CTI_RO_2020_2024/Teorie MS T1.pdf>) | 2 MB |
+| - | 2021-04-11 | CTI_RO_2020_2024 | [Seminare Lupa.pdf](<DEFAULT/Notite/CTI_RO_2020_2024/Seminare Lupa.pdf>) | 330 KB |
+| - | 2021-04-11 | CTI_RO_2020_2024 | [Seminare 1-7 MS.pdf](<DEFAULT/Notite/CTI_RO_2020_2024/Seminare 1-7 MS.pdf>) | 383 KB |
 
 ## DEFAULT / Diverse (3 fisiere)
 

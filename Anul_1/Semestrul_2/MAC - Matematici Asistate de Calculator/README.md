@@ -509,7 +509,7 @@ Profesori: **Popa Calin-Adrian**, **DEFAULT**
 | - | 2026-05-27 | CTI_Mosteniri | [Curs_02.pdf](<DEFAULT/Cursuri/CTI_Mosteniri/Curs_02.pdf>) | 5 MB |
 | - | 2026-05-27 | CTI_Mosteniri | [Curs_01.pdf](<DEFAULT/Cursuri/CTI_Mosteniri/Curs_01.pdf>) | 5 MB |
 
-## DEFAULT / Laboratoare (205 fisiere)
+## DEFAULT / Laboratoare (215 fisiere)
 
 | An | Adaugat | Sursa | Fisier | Marime |
 |---|---|---|---|---|
@@ -718,6 +718,16 @@ Profesori: **Popa Calin-Adrian**, **DEFAULT**
 | - | 2026-05-27 | CTI_Mosteniri | [Lab_1/Algoritmi/cubrt.m](<DEFAULT/Laboratoare/CTI_Mosteniri/Lab_1/Algoritmi/cubrt.m>) | 202 B |
 | - | 2026-05-27 | CTI_Mosteniri | [Lab_1/Algoritmi/Hilbert.m](<DEFAULT/Laboratoare/CTI_Mosteniri/Lab_1/Algoritmi/Hilbert.m>) | 71 B |
 | - | 2026-05-27 | CTI_Mosteniri | [Info.txt](<DEFAULT/Laboratoare/CTI_Mosteniri/Info.txt>) | 107 B |
+| - | 2021-05-05 | CTI_RO_2020_2024 | [MAC_Laborator_10.pdf](<DEFAULT/Laboratoare/CTI_RO_2020_2024/MAC_Laborator_10.pdf>) | 364 KB |
+| - | 2021-04-19 | CTI_RO_2020_2024 | [MAC_Laborator_9.pdf](<DEFAULT/Laboratoare/CTI_RO_2020_2024/MAC_Laborator_9.pdf>) | 339 KB |
+| - | 2021-04-12 | CTI_RO_2020_2024 | [MAC_Laborator_8.pdf](<DEFAULT/Laboratoare/CTI_RO_2020_2024/MAC_Laborator_8.pdf>) | 258 KB |
+| - | 2021-04-09 | CTI_RO_2020_2024 | [MAC_Laborator_7.pdf](<DEFAULT/Laboratoare/CTI_RO_2020_2024/MAC_Laborator_7.pdf>) | 308 KB |
+| - | 2021-04-09 | CTI_RO_2020_2024 | [MAC_Laborator_6.pdf](<DEFAULT/Laboratoare/CTI_RO_2020_2024/MAC_Laborator_6.pdf>) | 385 KB |
+| - | 2021-04-09 | CTI_RO_2020_2024 | [MAC_Laborator_5 (1).pdf](<DEFAULT/Laboratoare/CTI_RO_2020_2024/MAC_Laborator_5 (1).pdf>) | 360 KB |
+| - | 2021-04-09 | CTI_RO_2020_2024 | [MAC_Laborator_4 (1).pdf](<DEFAULT/Laboratoare/CTI_RO_2020_2024/MAC_Laborator_4 (1).pdf>) | 350 KB |
+| - | 2021-04-09 | CTI_RO_2020_2024 | [MAC_Laborator_3 (1).pdf](<DEFAULT/Laboratoare/CTI_RO_2020_2024/MAC_Laborator_3 (1).pdf>) | 332 KB |
+| - | 2021-04-09 | CTI_RO_2020_2024 | [MAC_Laborator_2.pdf](<DEFAULT/Laboratoare/CTI_RO_2020_2024/MAC_Laborator_2.pdf>) | 312 KB |
+| - | 2021-04-09 | CTI_RO_2020_2024 | [MAC_Laborator_1.pdf](<DEFAULT/Laboratoare/CTI_RO_2020_2024/MAC_Laborator_1.pdf>) | 244 KB |
 
 ## DEFAULT / Examene (133 fisiere)
 
